@@ -1,0 +1,164 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Budgeting Tips: The Cash Envelope Method" — pipes & barrels =====
+// Same £600 a month for food, fun and eating out. Same wants, week by week.
+// CARD: one pot, tap and go, no limit per category -> overdrawn.
+// ENVELOPES: £300 food, £150 fun, £150 eating out in cash. Envelope empty = stop.
+const BUDGET=600,PLAN=[{n:'FOOD',b:300},{n:'FUN',b:150},{n:'EATING OUT',b:150}];
+const CARDW=[[90,50,55],[80,45,60],[85,60,40],[95,55,65]];   // card spending per week [food,fun,eat]
+const WANT=[[72,45,45],[78,40,40],[70,45,35],[75,50,20]];     // envelope wants per week; capped at the envelope
+const WEEKS=4;
+// cumulative spend at fractional week w (linear inside each week)
+function cardSpent(w){let s=0;for(let k=0;k<WEEKS;k++){const f=clamp(w-k);s+=CARDW[k].reduce((a,b)=>a+b,0)*f;}return s;}
+function envSpent(w){return PLAN.map((p,j)=>{let s=0;for(let k=0;k<WEEKS;k++){s+=WANT[k][j]*clamp(w-k);}return Math.min(p.b,s);});}
+function envEmptyAt(j){let s=0;for(let k=0;k<WEEKS;k++){const v=WANT[k][j];if(s+v>=PLAN[j].b)return k+(PLAN[j].b-s)/v;s+=v;}return null;}
+const CARD_TOTAL=cardSpent(WEEKS),ENV=envSpent(WEEKS),ENV_TOTAL=ENV.reduce((a,b)=>a+b,0);
+const OVER=CARD_TOTAL-BUDGET,LEFT=BUDGET-ENV_TOTAL,YEAR=(CARD_TOTAL-ENV_TOTAL)*12;
+let ODW=0;{let s=0;for(let k=0;k<WEEKS;k++){const v=CARDW[k].reduce((a,b)=>a+b,0);if(s+v>BUDGET){ODW=k+(BUDGET-s)/v;break;}s+=v;}}
+const FUNE=envEmptyAt(1);
+console.log('card',CARD_TOTAL,'over',OVER,'env',ENV,ENV_TOTAL,'left',LEFT,'year gap',YEAR,'overdrawn wk',ODW.toFixed(3),'fun empty wk',FUNE);
+if(CARD_TOTAL!==780||OVER!==180||ENV_TOTAL!==585||LEFT!==15||YEAR!==2340||ENV[0]!==295||ENV[1]!==150||ENV[2]!==140||Math.abs(FUNE-3.4)>1e-9||Math.floor(ODW)!==3)throw new Error('numbers changed');
+
+const TF=1.9,T0=4.0,WK=2.1,T1=T0+WEEKS*WK,END=15.6; // T1=12.4
+const L=WIDE?{
+   sec:[{cx:480,y:300},{cx:1440,y:300}],pipe:50,top:100,bot:380,nm:410,st:485,ms:530,
+   bx:[-150,40,230],bw:150,big:[40,500],figdx:-345,sc:0.42,pipeW:34,plx:-340,
+   head:[62,130],hs:54,sub:202,subfs:30,lab:30,end:[[90,'EMPTY ENVELOPE? STOP SPENDING.']],es:56,res2:0.82,
+   cta:{txt:'Follow Daily Money Motivation',tx:700,ty:1018,ts:30,btn:[{x:1150,y:1018,w:230,h:58,on:'Subscribe',off:'Subscribed',col:'#ff2d3d',fg:'#fff',at:2.4,bell:true},{x:1400,y:1018,w:200,h:58,on:'Follow',off:'Following',col:'#ffd23f',fg:'#111',at:3.0}],bs:26},disc:1062,ds:15}
+ :{sec:[{cx:540,y:470},{cx:540,y:1095}],pipe:60,top:120,bot:400,nm:430,st:500,ms:542,
+   bx:[-210,20,250],bw:150,big:[20,560],figdx:-410,sc:0.45,pipeW:36,plx:-400,
+   head:[210,290],hs:58,sub:375,subfs:34,lab:32,end:[[210,'EMPTY ENVELOPE?'],[290,'STOP SPENDING.']],es:68,res2:0.86,
+   cta:{txt:'Follow Daily Money Motivation',tx:540,ty:1752,ts:38,btn:[{x:395,y:1835,w:270,h:68,on:'Subscribe',off:'Subscribed',col:'#ff2d3d',fg:'#fff',at:2.4,bell:true},{x:705,y:1835,w:230,h:68,on:'Follow',off:'Following',col:'#ffd23f',fg:'#111',at:3.0}],bs:30},disc:1676,ds:19};
+const NAMES=['CARD · ONE POT, TAP AND GO','CASH ENVELOPES · ONE PER JOB'],COLS=['#ff9a3d','#7cc7ff'];
+const green='#3ddc84',red='#ff5a6e';
+
+function bell(x,y,s,age,a){g.save();g.globalAlpha=a;g.translate(x,y);g.rotate(Math.sin(age*18)*0.35*Math.max(0,1-age/0.9));g.fillStyle='#ffd23f';
+  g.beginPath();g.moveTo(-s*0.45,s*0.3);g.quadraticCurveTo(-s*0.4,-s*0.5,0,-s*0.5);g.quadraticCurveTo(s*0.4,-s*0.5,s*0.45,s*0.3);g.closePath();g.fill();
+  g.beginPath();g.arc(0,s*0.42,s*0.13,0,7);g.fill();g.restore();}
+function shade(c){const n=parseInt(c.slice(1),16);return `rgb(${((n>>16)*0.62)|0},${(((n>>8)&255)*0.62)|0},${((n&255)*0.62)|0})`;}
+function pillTag(s,x,y,col,fs,a=1){if(a<=0)return;g.save();g.globalAlpha=a;g.font=`900 ${fs}px ${F}`;const w=g.measureText(s).width+fs*1.3,h=fs*1.7;
+  g.fillStyle='#fff';rr(x-w/2,y-h/2,w,h,h/2);g.fill();g.strokeStyle=col;g.lineWidth=5;rr(x-w/2,y-h/2,w,h,h/2);g.stroke();g.restore();text(s,x,y+1,fs,'#16171b',{alpha:a});}
+function bg(){
+  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#15171c');grd.addColorStop(0.6,'#1f2228');grd.addColorStop(1,'#0e0f12');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=3;const bh=WIDE?100:130,bwid=WIDE?190:200;
+  for(let r=0;r*bh<H;r++){const y=r*bh;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(r%2)*bwid/2;x<W;x+=bwid){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+bh);g.stroke();}}
+  const hb=g.createLinearGradient(0,0,0,WIDE?240:430);hb.addColorStop(0,'rgba(8,9,12,.96)');hb.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=hb;g.fillRect(0,0,W,WIDE?240:430);
+  for(const s of L.sec){const fy=s.y+L.bot;g.fillStyle='rgba(10,11,14,.75)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,(WIDE?H-fy:L.ms+34-L.bot));g.fillStyle='rgba(255,255,255,.08)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,3);}
+  if(WIDE){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(958,280,4,600);}
+}
+function pipe(s,col,xs){const y=s.y+L.pipe,w=L.pipeW,x0=WIDE?s.cx-480:0,x1=Math.max(...xs)+w/2;
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x0,y-w/2+7,x1-x0,w);
+  let gr=g.createLinearGradient(0,y-w/2,0,y+w/2);gr.addColorStop(0,col);gr.addColorStop(0.3,'#ffffff55');gr.addColorStop(0.31,col);gr.addColorStop(1,shade(col));g.fillStyle=gr;g.fillRect(x0,y-w/2,x1-x0,w);
+  for(const x of xs){const yb=s.y+L.top-20;gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,col);gr.addColorStop(0.35,'#ffffff55');gr.addColorStop(0.36,col);gr.addColorStop(1,shade(col));
+    g.fillStyle=gr;g.fillRect(x-w/2,y,w,yb-y);g.fillStyle=shade(col);rr(x-w/2-6,yb-18,w+12,18,5);g.fill();g.fillStyle='#111';g.beginPath();g.ellipse(x,yb,w/2,6,0,0,7);g.fill();}
+}
+function barrel(x,w,top,bot,fill,{warn=false,empty=false,t=0}={}){
+  const h=bot-top;
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+8,bot,w*0.6,12,0,0,7);g.fill();
+  g.fillStyle=warn?'#4a2a30':'#3a3d45';rr(x-w/2,top,w,h,18);g.fill();
+  if(warn){g.save();g.strokeStyle=red;g.lineWidth=6;g.globalAlpha=0.55+0.45*Math.sin(t*12);rr(x-w/2-6,top-6,w+12,h+12,22);g.stroke();g.restore();}
+  const ww=Math.min(w*0.6,w-60),wx=x-ww/2,wy=top+30,wh=h-60;
+  g.fillStyle='#14151a';rr(wx,wy,ww,wh,12);g.fill();
+  const fh=wh*clamp(fill);
+  if(fh>0){g.save();rr(wx,wy,ww,wh,12);g.clip();const gg=g.createLinearGradient(0,wy+wh-fh,0,wy+wh);gg.addColorStop(0,'#5af0a0');gg.addColorStop(1,'#1c7a4a');g.fillStyle=gg;g.fillRect(wx,wy+wh-fh,ww,fh);
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(wx,wy+wh-fh,ww,3);g.restore();}
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;rr(wx,wy,ww,wh,12);g.stroke();
+  g.fillStyle='#2b2d33';for(const yy of [top+12,bot-24])g.fillRect(x-w/2,yy,w,10);
+  g.fillStyle='#4a4e58';g.beginPath();g.ellipse(x,top,w/2,18,0,0,7);g.fill();g.fillStyle='#121317';g.beginPath();g.ellipse(x,top,w/2-9,12,0,0,7);g.fill();
+}
+function cardIcon(x,y,s){g.save();g.translate(x,y);g.rotate(-0.25);g.fillStyle='#ff9a3d';rr(-s,-s*0.63,2*s,1.26*s,s*0.15);g.fill();g.fillStyle='#111';g.fillRect(-s,-s*0.32,2*s,s*0.22);g.fillStyle='#ffd23f';rr(-s*0.7,s*0.05,s*0.42,s*0.3,3);g.fill();g.restore();}
+function envIcon(x,y,s){g.save();g.translate(x,y);g.rotate(-0.15);g.fillStyle='#f3e6c4';rr(-s,-s*0.65,2*s,1.3*s,4);g.fill();g.strokeStyle='#8a7a55';g.lineWidth=3;g.beginPath();g.moveTo(-s,-s*0.65);g.lineTo(0,s*0.1);g.lineTo(s,-s*0.65);g.stroke();g.restore();}
+function weekAt(t){return clamp((t-T0)/WK,0,WEEKS);}
+// coins flying out of a barrel top (spending) while active
+function spendCoins(x,top,t,seed,active,gap){
+  for(let c=0;c<90;c++){const s0=T0+c*gap;if(t<s0||s0>T1)continue;const age=t-s0;if(age>0.55)continue;if(!active(s0))continue;
+    const q=age/0.55,dx=(rand(c+seed)-0.3)*120*q+50*q,dy=-90*Math.sin(Math.PI*q*0.9)+60*q*q;
+    g.save();g.globalAlpha=1-clamp((q-0.6)/0.4);coin(x+dx,top-10+dy,WIDE?9:10,c+t*9);g.restore();}
+}
+
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const wk=weekAt(t),running=t>=T0&&t<T1,done=t>=T1,fillK=eOut(clamp((t-TF)/(T0-TF-0.3)));
+  for(let i=0;i<2;i++){
+    const s=L.sec[i],sa=clamp((t-0.5-i*0.5)/0.4),col=COLS[i];
+    const xs=i===0?[s.cx+L.big[0]]:L.bx.map(d=>s.cx+d);
+    g.save();g.globalAlpha=sa;pipe(s,'#2fd3a8',xs);g.restore();
+    text(NAMES[i],s.cx,s.y,L.lab,col,{stroke:7,sc:'#111',alpha:sa});
+    pillTag(gbp(BUDGET)+' A MONTH',s.cx+L.plx,s.y+L.pipe,'#2fd3a8',WIDE?16:20,sa);
+    const top=s.y+L.top,bot=s.y+L.bot,by=top+(bot-top)/2;
+    // filling coins from spouts
+    if(t>TF&&t<T0)for(const x of xs)for(let c=0;c<30;c++){const s0=TF+c*0.06,age=t-s0;if(age<0||age>0.3)continue;
+      g.save();g.globalAlpha=sa;coin(x+(rand(c+x)-0.5)*14,top-20+(bot-top-60)*(1-fillK)*eIn(age/0.3)+10,WIDE?10:11,c+t*9);g.restore();}
+    if(i===0){
+      const spent=cardSpent(wk),bal=BUDGET-spent,od=bal<0;
+      const x=xs[0];
+      if(running)spendCoins(x,top,t,3,()=>true,0.09);
+      g.save();g.globalAlpha=sa;barrel(x,L.big[1],top,bot,(t<T0?fillK:1)*clamp(bal/BUDGET),{warn:od,t});g.restore();
+      text(od?'-'+gbp(-bal).replace('-',''):gbp(t<T0?BUDGET*fillK:bal),x,by,WIDE?40:44,od?red:'#fff',{stroke:8,sc:'#111',alpha:sa});
+      if(od)text('OVERDRAWN',x,by+(WIDE?46:50),WIDE?22:24,red,{stroke:6,sc:'#111',spacing:2});
+      text('CURRENT ACCOUNT · NO LIMITS',x,s.y+L.nm,WIDE?20:22,'#cfd3e0',{weight:800,spacing:2,alpha:sa});
+      const pt=T0+ODW*WK;if(t>=pt&&t<pt+1)pop('OVERDRAFT!',x,top-10,t-pt,red,WIDE?30:34);
+    }else{
+      const sp=envSpent(wk);
+      for(let j=0;j<3;j++){const x=xs[j],b=PLAN[j].b,rem=b-sp[j],empty=rem<=0.01&&t>T0;
+        if(running)spendCoins(x,top,t,11+j*5,s0=>envSpent(weekAt(s0))[j]<b-0.01,0.2+j*0.03);
+        g.save();g.globalAlpha=sa;barrel(x,L.bw,top,bot,(t<T0?fillK:1)*clamp(rem/b));g.restore();
+        if(empty){text('EMPTY',x,by-16,WIDE?28:30,red,{stroke:7,sc:'#111',alpha:sa});text('STOP',x,by+20,WIDE?24:26,'#ffd23f',{stroke:7,sc:'#111',alpha:sa});}
+        else text(gbp(t<T0?b*fillK:rem),x,by,WIDE?28:30,'#fff',{stroke:7,sc:'#111',alpha:sa});
+        text(PLAN[j].n+' '+gbp(b),x,s.y+L.nm,WIDE?18:21,'#cfd3e0',{weight:800,spacing:1,alpha:sa});
+        envIcon(x+L.bw/2-14,top+(WIDE?46:50),WIDE?16:18);
+      }
+      const pt=T0+FUNE*WK;if(t>=pt&&t<pt+1)pop('FUN: EMPTY',xs[1],top-10,t-pt,'#ffd23f',WIDE?28:32);
+    }
+    // figure
+    const fx=s.cx+L.figdx,fl=s.y+L.bot;let face='meh',armR=0.6;
+    if(running)armR=1.0+Math.sin(t*7+i)*0.3;
+    if(i===0){if(t>=T0+ODW*WK)face='shock';if(done)face='sad',armR=0.3;}
+    else{if(t>=T0+FUNE*WK&&t<T0+FUNE*WK+1.6)armR=0.5;if(done)face='cool',armR=2.6;}
+    const hold=i===0?(hx,hy)=>cardIcon(hx+6,hy-4,WIDE?20:22):(hx,hy)=>envIcon(hx+6,hy-4,WIDE?20:22);
+    stick(fx,fl,{acc:i?'beanie':'cap',face,armL:0.2,armR,look:1,scale:L.sc,bob:Math.sin(t*4+i)*2,hold});
+    if(i===1){const pt=T0+FUNE*WK;const ba=clamp((t-pt)/0.2)*(1-clamp((t-pt-1.6)/0.3));if(ba>0)bubble('Empty? Done.',fx+70,fl-(WIDE?215:230),ba);}
+    if(i===0){const pt=T0+ODW*WK;const ba=clamp((t-pt-0.2)/0.2)*(1-clamp((t-pt-1.8)/0.3));if(ba>0)bubble('Where did it go?',fx+110,fl-(WIDE?215:230),ba);}
+    // stats
+    const ia=clamp((t-T0+0.3)/0.3);
+    const spent=i===0?cardSpent(wk):envSpent(wk).reduce((a,b)=>a+b,0);
+    text('SPENT: '+gbp(spent)+' OF '+gbp(BUDGET),s.cx,s.y+L.st,WIDE?30:34,col,{stroke:7,sc:'#111',alpha:ia});
+    let ms;
+    if(i===0)ms=done?'Month ends '+gbp(OVER)+' overdrawn':t>=T0+ODW*WK?'Overdrawn in week 4':'No idea what’s left until it’s gone';
+    else ms=done?'Month ends with '+gbp(LEFT)+' left':t>=T0+FUNE*WK?'Fun envelope empty in week 4: stop':'Each pound already has a job';
+    text(ms,s.cx,s.y+L.ms,WIDE?20:24,'#9aa0b2',{weight:700,alpha:ia});
+  }
+  // header
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    const ga=done?clamp((t-T1-0.3)/0.3):0,ha=hA*(1-ga);
+    text('BUDGETING TIPS:',W/2,L.head[0],L.hs,'#fff',{stroke:10,sc:'#111',alpha:ha*clamp(t/0.4)});
+    text('THE CASH ENVELOPE METHOD',W/2,L.head[1],L.hs,'#ffd23f',{stroke:10,sc:'#111',alpha:ha*clamp((t-0.3)/0.4)});
+    if(t<T0)text('Same '+gbp(BUDGET)+' a month for food, fun & eating out.',W/2,L.sub,L.subfs,'#9aa0b2',{weight:700,alpha:hA*clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3))});
+    else if(!done){const a=hA*clamp((t-T0)/0.3),m=Math.min(WEEKS,Math.floor((t-T0)/WK)+1);
+      text('WEEK',W/2-35,L.sub,WIDE?26:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(m),W/2-15,L.sub,WIDE?56:66,'#ffd23f',{align:'left',alpha:a});}
+    if(ga>0){
+      text('CARD: '+gbp(OVER)+' OVERDRAWN',W/2,L.head[0],L.hs,red,{stroke:10,sc:'#111',alpha:hA*ga});
+      text('ENVELOPES: '+gbp(LEFT)+' LEFT',W/2,L.head[1],L.hs,green,{stroke:10,sc:'#111',alpha:hA*clamp((t-T1-0.8)/0.3)});
+      text('Same plan. '+gbp(YEAR)+' a year apart.',W/2,L.sub,L.subfs,'#cfd3e0',{weight:700,alpha:hA*clamp((t-T1-1.3)/0.3)});
+    }
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,L.es,i===L.end.length-1?green:'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.4)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text(C.txt,C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0)for(const B of C.btn){const pressed=t>END+B.at,kk=clamp((t-END-B.at)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(B.x,B.y);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':B.col;rr(-B.w/2,-B.h/2,B.w,B.h,B.h/2);g.fill();g.restore();
+      const lx=B.bell&&pressed?B.x+14:B.x;
+      text(pressed?B.off:B.on,lx,B.y+1,C.bs*sq,pressed?'#fff':B.fg,{alpha:c});
+      if(B.bell&&pressed)bell(B.x-B.w/2+34,B.y,C.bs*0.9,t-END-B.at,c);}
+    const d1='Illustration only: made-up weekly spending, same £600 plan, one month (×12 for a year).',d2='Your spending will differ. Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
