@@ -22,5 +22,5 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-11-27 Money Hacks: The Subscription Audit (dark minimal comparison) — subs.html
 - [x] 2026-11-29 Saving Money: The 1p Savings Challenge (365 days = £667.95) (roller-coaster) — penny.html
 - [x] 2026-11-30 Budgeting Tips: The Cash Envelope Method (pipes & barrels) — envelope.html
-- [ ] Minimalism: Buy Less, Keep More (gym motivated-vs-disciplined)
+- [x] 2026-12-01 Minimalism: Buy Less, Keep More (gym motivated-vs-disciplined) — minimalism.html
 - [ ] Ways to Save Money: Meal Planning vs Takeaways (boss machine)
