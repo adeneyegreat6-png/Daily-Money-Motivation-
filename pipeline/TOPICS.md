@@ -25,7 +25,7 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-01 Minimalism: Buy Less, Keep More (gym motivated-vs-disciplined) — minimalism.html
 - [x] 2026-12-04 Ways to Save Money: Meal Planning vs Takeaways (boss machine) — meals.html
 - [x] 2026-12-05 How to Trick Your Brain Into Saving Money: Willpower vs Round-Ups vs Autopilot (three-floor building) — brain.html
-- [ ] How to Save Money as a Student: The £5 Swaps That Add Up (vidIQ: "how to save money as a student", ~48k/mo) (dark minimal comparison)
+- [x] 2026-12-06 How to Save Money as a Student: The £5 Swaps That Add Up (dark minimal comparison) — student.html
 - [ ] How to Save 10k: £10,000 in 2 Years, Month by Month (vidIQ: "how to save 10k", ~26k/mo) (roller-coaster)
 - [ ] Money Saving Habits: 3 Habits vs 3 Leaks Over a Year (vidIQ: "money saving habits", ~18k/mo) (gym motivated-vs-disciplined)
 - [ ] Save Money Motivation: Your First £1,000 (vidIQ: "save money motivation", ~3.8k/mo) (boss machine)

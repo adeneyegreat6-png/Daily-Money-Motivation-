@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "How to Save Money as a Student: The £5 Swaps That Add Up" — dark minimal comparison =====
+// Two students, same loan. LEFT keeps 5 habits; RIGHT swaps each for a cheaper version that saves £5 a week.
+// 5 swaps x £5 = £25 a week; x 30 term weeks = £750 a uni year; x 3 years = £2,250.
+const SWAPS=[['TAKEAWAY COFFEES','FLASK FROM HOME'],['MEAL DEALS','PACKED LUNCH'],['TAXI HOME','NIGHT BUS'],['PAYING FULL PRICE','STUDENT DISCOUNT'],['LATE TAKEAWAY','COOK DOUBLE']];
+const PER=5,WEEKLY=SWAPS.length*PER,WEEKS=30,YEAR=WEEKLY*WEEKS,DEGREE=YEAR*3,UNIT=50,STEP=5,STEPS=WEEKS/STEP;
+console.log('weekly',WEEKLY,'year',YEAR,'degree',DEGREE);
+if(WEEKLY!==25||YEAR!==750||DEGREE!==2250||STEPS!==6)throw new Error('numbers changed');
+const TR=[1.6,2.7,3.8,4.9,6.0],TTOT=7.6,T0=10.0,MT=0.9,T1=T0+STEPS*MT,END=15.8; // T1=15.4
+function fit(s,size,maxW,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>maxW?size*maxW/w:size;}
+const L=WIDE?{FLOOR:800,COLX:[640,1280],BH:15,sc:0.72,head:[80,155],hs:66,sub:228,subfs:28,rows:[264,304,344,384,424,466],cfs:20,colw:560,
+  lab:[70,122,156],fs:[60,24,20],cta:{tx:860,ty:1018,ts:30,bx:1210,by:1019,bw:190,bh:56,bs:26},
+  disc:1062,ds:15,end:110,es:66,line:[260,1400]}
+ :{FLOOR:1320,COLX:[290,790],BH:28,sc:1.15,head:[250,335],hs:74,sub:440,subfs:32,rows:[508,564,620,676,732,794],cfs:22,colw:480,
+  lab:[82,142,180],fs:[68,26,21],cta:{tx:540,ty:1735,ts:36,bx:540,by:1815,bw:250,bh:70,bs:32},
+  disc:1590,ds:20,end:300,es:82,line:[60,960]};
+const {FLOOR,COLX,BH}=L,YEL='#ffd23f',RED='#ff4d63',GRN='#3ddc84';
+function bundle(x,y,w,col,band){g.fillStyle=col;rr(x-w/2,y-BH+1,w,BH-2,3);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x-w/2+4,y-BH+3,w-8,2);g.fillStyle=band;g.fillRect(x-7,y-BH+1,14,BH-2);}
+function stack(x,val,col,band,glow){
+  const n=val/UNIT,full=Math.floor(n+1e-6);
+  if(glow&&n>0){const gr=g.createRadialGradient(x,FLOOR-n*BH/2,10,x,FLOOR-n*BH/2,140+n*6);gr.addColorStop(0,glow);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-300,FLOOR-n*BH-300,600,n*BH+300);}
+  for(let i=0;i<full;i++)bundle(x+(rand(i)-0.5)*4,FLOOR-i*BH,100,col,band);
+  const f=n-full;if(f>0.05){g.save();g.globalAlpha=f;bundle(x,FLOOR-full*BH,100,col,band);g.restore();}
+}
+function chip(s,x,y,a,col,fill){if(a<=0)return;const fs=fit(s,L.cfs,L.colw-40,800);g.save();g.globalAlpha=a;g.font=`800 ${fs}px Inter`;const w=g.measureText(s).width+36,h=L.cfs*1.85;
+  const sc=0.85+0.15*back(clamp(a*1.3));g.translate(x,y);g.scale(sc,sc);
+  g.fillStyle=fill||'#14161b';g.strokeStyle=col;g.lineWidth=2.5;rr(-w/2,-h/2,w,h,h/2);g.fill();g.stroke();g.restore();
+  text(s,x,y+1,fs*sc,fill?'#111':col,{weight:800,alpha:a});}
+function weeks(t){let m=0;for(let k=0;k<STEPS;k++)m+=STEP*eOut(clamp((t-(T0+k*MT))/0.35));return m;}
+function render(t){
+  g.fillStyle='#060709';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(W/2,FLOOR-240,50,W/2,FLOOR-240,WIDE?900:800);sp.addColorStop(0,'rgba(255,255,255,.07)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.fillStyle='#1c1e24';g.fillRect(L.line[0],FLOOR,L.line[1],3);
+  const intro=clamp((t-0.6)/0.4),run=t>=T0,wk=weeks(t),val=WEEKLY*wk,k=Math.min(STEPS,Math.floor(clamp((t-T0)/MT,0,STEPS-0.001))+1),ph=((t-T0)/MT)%1;
+  const chipOut=1-clamp((t-T0+0.3)/0.3),done=t>=T1;
+  const big=v=>done?gbp(YEAR):(v<0.5?'£0':gbp(v));
+  // ---- LEFT: same habits ----
+  {const x=COLX[0],cx=x-66,sx=x+78;
+    stack(sx,val,'#c9364f','#ffb3c0',val>0?'rgba(255,77,99,.22)':null);
+    let face='meh';if(run)face=ph<0.5?'shock':'sad';if(done)face='sad';
+    stick(cx,FLOOR,{acc:'cap',face,armL:0.15,armR:0.2,look:1,scale:L.sc,bob:Math.sin(t*5)*2});
+    SWAPS.forEach(([h],i)=>chip(h+' · -£'+PER+'/WK',x,L.rows[i],clamp((t-TR[i])/0.35)*chipOut,'#ff7a90'));
+    chip('= £'+WEEKLY+' A WEEK SPENT',x,L.rows[5],clamp((t-TTOT)/0.35)*chipOut,YEL,YEL);
+    if(run&&!done)pop('-'+gbp(WEEKLY*STEP),sx,FLOOR-val/UNIT*BH-(WIDE?30:44),ph*1.1,RED,WIDE?28:36);
+    text(big(val),x,FLOOR+L.lab[0],L.fs[0],RED,{alpha:intro});
+    text('SPENT',x,FLOOR+L.lab[1],L.fs[1],RED,{spacing:3,alpha:intro});
+    text(t<TTOT?'Same loan. Same habits.':'Spends £25 a week out of habit',x,FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});
+  }
+  // ---- RIGHT: makes the swaps ----
+  {const x=COLX[1],cx=x-66,sx=x+78;
+    stack(sx,val,'#2fae63','#c8f5d8',val>0?'rgba(61,220,132,.28)':null);
+    let face='meh',armR=0.2;for(let i=0;i<5;i++)if(t>TR[i]+0.35&&t<TR[i]+0.9)armR=1.3;
+    if(t>TR[0]+0.45)face='happy';if(done)face='cool';
+    stick(cx,FLOOR,{acc:'beanie',face,armL:0.15,armR,look:-1,scale:L.sc,bob:Math.sin(t*4+1)*2});
+    SWAPS.forEach(([h,s],i)=>{const a=clamp((t-TR[i])/0.35)*chipOut,sw=t>TR[i]+0.45;chip(sw?s+' · +£'+PER+'/WK':h,x,L.rows[i],a,sw?GRN:'#cfd3e0');});
+    chip('= £'+WEEKLY+' A WEEK KEPT',x,L.rows[5],clamp((t-TTOT)/0.35)*chipOut,GRN,GRN);
+    if(run&&!done)pop('+'+gbp(WEEKLY*STEP),sx,FLOOR-val/UNIT*BH-(WIDE?30:44),ph*1.1,GRN,WIDE?28:36);
+    text(big(val),x,FLOOR+L.lab[0],L.fs[0],GRN,{alpha:intro});
+    text('KEPT',x,FLOOR+L.lab[1],L.fs[1],GRN,{spacing:3,alpha:intro});
+    text(t<TTOT?'Same loan. 5 small swaps.':'Keeps £25 a week instead',x,FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});
+  }
+  // ---- header ----
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('HOW TO SAVE MONEY',W/2,L.head[0],fit('HOW TO SAVE MONEY',L.hs,W-80),'#fff',{alpha:hA*clamp(t/0.4)});
+    text('AS A STUDENT',W/2,L.head[1],L.hs*(WIDE?1:0.9),YEL,{alpha:hA*clamp((t-0.3)/0.4)});
+    if(!run){const s=t<TTOT?'Same student loan. Which one has money left?':'5 swaps × £5 = £25 a week';
+      const a=t<TTOT?clamp((t-0.9)/0.4)*(1-clamp((t-TTOT+0.3)/0.3)):clamp((t-TTOT)/0.3)*(1-clamp((t-T0+0.3)/0.3));
+      text(s,W/2,L.sub,fit(s,L.subfs,W-80,700),'#9aa0b2',{weight:700,alpha:hA*a});}
+    else if(!done){const a=hA*clamp((t-T0)/0.3);
+      text('WEEK',W/2-35,L.sub,WIDE?28:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});
+      text((k*STEP)+' OF 30',W/2-15,L.sub,WIDE?52:62,YEL,{align:'left',alpha:a});}
+    else{const a=hA*clamp((t-T1)/0.3),s='One uni year (30 weeks): '+gbp(YEAR)+' spent vs kept';text(s,W/2,L.sub,fit(s,L.subfs,W-80,800),'#cfd3e0',{weight:800,alpha:a});}
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    const e='SMALL SWAPS ADD UP.';text(e,W/2,L.end,fit(e,L.es,W-80),YEL,{alpha:a});
+    const s1='£25 a week × 30 weeks = '+gbp(YEAR)+' a year';
+    text(s1,W/2,L.end+(WIDE?72:100),fit(s1,L.subfs,W-80,800),'#fff',{weight:800,alpha:clamp((t-END-0.5)/0.4)});
+    const s2='Over a 3-year degree: '+gbp(DEGREE);
+    text(s2,W/2,L.end+(WIDE?116:155),L.subfs,GRN,{weight:800,alpha:clamp((t-END-0.8)/0.4)});
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const at=2.4,pressed=t>END+at,kk=clamp((t-END-at)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':YEL;rr(-C.bw/2,-C.bh/2,C.bw,C.bh,C.bh/2);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by+1,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: example swaps saving £5 a week each, 30 term weeks, no interest.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,fit(d1,L.ds,W-60,500),'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
