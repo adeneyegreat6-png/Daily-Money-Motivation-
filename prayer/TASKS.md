@@ -1,4 +1,4 @@
-# Scheduled-task changes waiting for the owner's OK (7 Dec 2026)
+# Scheduled-task changes (7 Dec 2026) - APPLIED with the owner's OK the same day
 
 ## 1. NEW task "Daily afternoon and night prayer videos" - every day 08:43 Europe/London
 Makes today's 12:00 afternoon prayer and 21:00 night prayer with this folder's pipeline (see README.md), voices them with
