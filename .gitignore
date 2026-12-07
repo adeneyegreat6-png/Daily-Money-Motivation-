@@ -1,1 +1,2 @@
 pipeline/*.wav
+__pycache__/
