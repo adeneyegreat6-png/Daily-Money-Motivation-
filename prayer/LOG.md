@@ -3,3 +3,5 @@
 2026-12-07 | night | Night Prayer: End Your Day in Peace | thanks for the day, laying down burdens (money, words, plans), forgiveness, family safety, quiet mind, rest | Psalm 4:8
 2026-12-08 | afternoon | Afternoon Prayer: Lord, Renew My Strength | work, family safety, tiredness mid-day, renewed strength, slowing down to hear God, guarding words, patience, clear decisions/integrity, generosity, home in peace | Isaiah 40:31
 2026-12-08 | night | Night Prayer: Your Mercies Are New | thanks for small mercies, leaving unfinished things with God, forgiveness, family safety, quiet thoughts, rest without fear, new mercies, committing the night | Lamentations 3:22-23
+2026-12-09 | afternoon | Afternoon Prayer: Lord, Guide My Steps | work, family safety, pausing mid-day to remember God, guidance/trust, calm mind one task at a time, kind words and patience, daily provision, home safely | Proverbs 3:5-6
+2026-12-09 | night | Night Prayer: Lay Your Heavy Heart Down | thanks for unnoticed good things, coming to God tired, laying down replayed conversations/unfinished tasks/worries, forgiveness and letting go of hurt, family safety, deep sleep, resting in God | Matthew 11:28
