@@ -28,4 +28,4 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-06 How to Save Money as a Student: The £5 Swaps That Add Up (dark minimal comparison) — student.html
 - [x] 2026-12-07 How to Save 10k: £10,000 in 2 Years, Month by Month (roller-coaster) — save10k.html
 - [x] 2026-12-08 Money Saving Habits: 3 Habits vs 3 Leaks Over a Year (gym motivated-vs-disciplined) — habits.html
-- [ ] Save Money Motivation: Your First £1,000 (vidIQ: "save money motivation", ~3.8k/mo) (boss machine)
+- [x] 2026-12-09 Save Money Motivation: Your First £1,000 (vidIQ: "save money motivation", ~3.8k/mo) (boss machine) — first1k.html
