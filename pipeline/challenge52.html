@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "52 Week Savings Challenge: £1,378 in a Year (Forward vs Reverse)" — pipes & barrels =====
+// FORWARD: save £1 in week 1, £2 in week 2 ... £52 in week 52.
+// REVERSE: save £52 in week 1, £51 in week 2 ... £1 in week 52.
+// Same total. The difference is when the hard weeks land (December = weeks 48-52).
+const WEEKS=52;
+const AMT=[k=>k,k=>53-k];                       // amount saved in week k (1..52)
+const savedN=(i,n)=>{let s=0;for(let k=1;k<=n;k++)s+=AMT[i](k);return s;};
+const TOTAL=[savedN(0,52),savedN(1,52)];
+const MID=[savedN(0,26),savedN(1,26)];
+const DEC=[0,1].map(i=>{let s=0;for(let k=48;k<=52;k++)s+=AMT[i](k);return s;});
+console.log('total',TOTAL,'week26',MID,'december',DEC);
+if(TOTAL[0]!==1378||TOTAL[1]!==1378||MID[0]!==351||MID[1]!==1027||DEC[0]!==250||DEC[1]!==15||52*53/2!==1378)throw new Error('numbers changed');
+const GOAL=1378;
+
+const T0=3.8,WK=0.17,T1=T0+WEEKS*WK,END=15.6; // T1=12.64
+const L=WIDE?{
+   sec:[{cx:480,y:300},{cx:1440,y:300}],pipe:50,top:100,bot:380,nm:415,st:485,ms:530,
+   bx:40,bw:420,figdx:-345,sc:0.42,pipeW:34,plx:-330,
+   head:[62,130],hs:54,sub:202,subfs:30,lab:30,end:[[80,'SAME £1,378.'],[152,'START BIG, FINISH EASY.']],es:58,maxw:1800,
+   cta:{tx:840,ty:1018,ts:30,b:[1105,990,190,56,28],bx:1200,by:1019,bs:26},disc:1062,ds:15}
+ :{sec:[{cx:540,y:470},{cx:540,y:1095}],pipe:60,top:120,bot:400,nm:432,st:500,ms:542,
+   bx:40,bw:480,figdx:-410,sc:0.45,pipeW:36,plx:-390,
+   head:[210,290],hs:58,sub:375,subfs:34,lab:32,end:[[210,'SAME £1,378.'],[290,'START BIG, FINISH EASY.']],es:64,maxw:1000,
+   cta:{tx:540,ty:1752,ts:38,b:[425,1800,230,68,34],bx:540,by:1835,bs:30},disc:1676,ds:19};
+const NAMES=['FORWARD · £1 UP TO £52','REVERSE · £52 DOWN TO £1'],COLS=['#ff9a3d','#7cc7ff'];
+const green='#3ddc84',red='#ff5a6e';
+function fit(s,size,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>L.maxw?size*L.maxw/w:size;}
+function shade(c){const n=parseInt(c.slice(1),16);return `rgb(${((n>>16)*0.62)|0},${(((n>>8)&255)*0.62)|0},${((n&255)*0.62)|0})`;}
+function pillTag(s,x,y,col,fs,a=1){if(a<=0)return;g.save();g.globalAlpha=a;g.font=`900 ${fs}px ${F}`;const w=g.measureText(s).width+fs*1.3,h=fs*1.7;
+  g.fillStyle='#fff';rr(x-w/2,y-h/2,w,h,h/2);g.fill();g.strokeStyle=col;g.lineWidth=5;rr(x-w/2,y-h/2,w,h,h/2);g.stroke();g.restore();text(s,x,y+1,fs,'#16171b',{alpha:a});}
+function bg(){
+  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#15171c');grd.addColorStop(0.6,'#1f2228');grd.addColorStop(1,'#0e0f12');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=3;const bh=WIDE?100:130,bwid=WIDE?190:200;
+  for(let r=0;r*bh<H;r++){const y=r*bh;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(r%2)*bwid/2;x<W;x+=bwid){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+bh);g.stroke();}}
+  const hb=g.createLinearGradient(0,0,0,WIDE?240:430);hb.addColorStop(0,'rgba(8,9,12,.96)');hb.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=hb;g.fillRect(0,0,W,WIDE?240:430);
+  for(const s of L.sec){const fy=s.y+L.bot;g.fillStyle='rgba(10,11,14,.75)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,(WIDE?H-fy:L.ms+34-L.bot));g.fillStyle='rgba(255,255,255,.08)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,3);}
+  if(WIDE){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(958,280,4,600);}
+}
+function pipe(s,col,x){const y=s.y+L.pipe,w=L.pipeW,x0=WIDE?s.cx-480:0;
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x0,y-w/2+7,x+w/2-x0,w);
+  let gr=g.createLinearGradient(0,y-w/2,0,y+w/2);gr.addColorStop(0,col);gr.addColorStop(0.3,'#ffffff55');gr.addColorStop(0.31,col);gr.addColorStop(1,shade(col));g.fillStyle=gr;g.fillRect(x0,y-w/2,x+w/2-x0,w);
+  const yb=s.y+L.top-20;gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,col);gr.addColorStop(0.35,'#ffffff55');gr.addColorStop(0.36,col);gr.addColorStop(1,shade(col));
+  g.fillStyle=gr;g.fillRect(x-w/2,y,w,yb-y);g.fillStyle=shade(col);rr(x-w/2-6,yb-18,w+12,18,5);g.fill();g.fillStyle='#111';g.beginPath();g.ellipse(x,yb,w/2,6,0,0,7);g.fill();
+}
+function barrel(x,w,top,bot,fill,{warn=false,t=0}={}){
+  const h=bot-top;
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+8,bot,w*0.6,12,0,0,7);g.fill();
+  g.fillStyle=warn?'#4a2a30':'#3a3d45';rr(x-w/2,top,w,h,18);g.fill();
+  if(warn){g.save();g.strokeStyle=red;g.lineWidth=6;g.globalAlpha=0.55+0.45*Math.sin(t*12);rr(x-w/2-6,top-6,w+12,h+12,22);g.stroke();g.restore();}
+  const ww=w-80,wx=x-ww/2,wy=top+30,wh=h-60;
+  g.fillStyle='#14151a';rr(wx,wy,ww,wh,12);g.fill();
+  const fh=wh*clamp(fill);
+  if(fh>0){g.save();rr(wx,wy,ww,wh,12);g.clip();const gg=g.createLinearGradient(0,wy+wh-fh,0,wy+wh);gg.addColorStop(0,'#5af0a0');gg.addColorStop(1,'#1c7a4a');g.fillStyle=gg;g.fillRect(wx,wy+wh-fh,ww,fh);
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(wx,wy+wh-fh,ww,3);g.restore();}
+  // half-way marker
+  g.strokeStyle='rgba(255,255,255,.22)';g.setLineDash([10,8]);g.lineWidth=2;g.beginPath();g.moveTo(wx,wy+wh/2);g.lineTo(wx+ww,wy+wh/2);g.stroke();g.setLineDash([]);
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;rr(wx,wy,ww,wh,12);g.stroke();
+  g.fillStyle='#2b2d33';for(const yy of [top+12,bot-24])g.fillRect(x-w/2,yy,w,10);
+  g.fillStyle='#4a4e58';g.beginPath();g.ellipse(x,top,w/2,18,0,0,7);g.fill();g.fillStyle='#121317';g.beginPath();g.ellipse(x,top,w/2-9,12,0,0,7);g.fill();
+}
+const weekAt=t=>clamp((t-T0)/WK,0,WEEKS);
+function savedAt(i,wk){const n=Math.floor(wk),f=wk-n;let s=savedN(i,Math.min(n,52));if(n<52)s+=AMT[i](n+1)*f;return s;}
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const wk=weekAt(t),running=t>=T0&&t<T1,done=t>=T1,cur=Math.min(52,Math.floor(wk)+1),dec=running&&cur>=48;
+  for(let i=0;i<2;i++){
+    const s=L.sec[i],sa=clamp((t-0.5-i*0.5)/0.4),col=COLS[i],x=s.cx+L.bx;
+    const top=s.y+L.top,bot=s.y+L.bot,by=top+(bot-top)/2;
+    g.save();g.globalAlpha=sa;pipe(s,'#2fd3a8',x);g.restore();
+    text(NAMES[i],s.cx,s.y,L.lab,col,{stroke:7,sc:'#111',alpha:sa});
+    pillTag('EVERY WEEK',s.cx+L.plx,s.y+L.pipe,'#2fd3a8',WIDE?16:20,sa);
+    const saved=savedAt(i,wk);
+    // coins dropping each week (more coins for bigger weeks)
+    for(let w=0;w<WEEKS;w++){const s0=T0+w*WK,nc=Math.max(1,Math.round(AMT[i](w+1)/13));
+      for(let c=0;c<nc;c++){const age=t-s0-c*0.035;if(age<0||age>0.3)continue;
+        const yy=top-20+(bot-top-60)*(1-clamp(saved/GOAL))*eIn(age/0.3)+10;coin(x+(rand(c+w*7+i)-0.5)*30,Math.min(yy,bot-40),WIDE?10:11,c+t*9);}}
+    g.save();g.globalAlpha=sa;barrel(x,L.bw,top,bot,saved/GOAL,{warn:i===0&&dec,t});g.restore();
+    text(gbp(saved),x,by,WIDE?46:52,'#fff',{stroke:8,sc:'#111',alpha:sa});
+    if(t>=T0)text('of '+gbp(GOAL),x,by+(WIDE?44:50),WIDE?22:24,'#cfd3e0',{weight:800,stroke:6,sc:'#111',alpha:sa});
+    // this week's deposit
+    const ia=clamp((t-T0+0.3)/0.3);
+    const wkLabel=done?'WEEK 52 DONE':'WEEK '+cur+': SAVE '+gbp(AMT[i](cur));
+    text(wkLabel,x,s.y+L.nm,WIDE?22:26,i===0&&dec?red:'#cfd3e0',{weight:800,spacing:1,alpha:ia});
+    const p26=T0+26*WK;if(t>=p26&&t<p26+1.1)pop('WEEK 26: '+gbp(MID[i]),x,top-34,(t-p26)/1.1,i?green:'#ffd23f',WIDE?30:34);
+    const pd=T0+47*WK;if(t>=pd&&t<pd+1)pop(i?'DECEMBER: £15':'DECEMBER: £250',x,top-34,t-pd,i?green:red,WIDE?30:34);
+    // figure
+    const fx=s.cx+L.figdx,fl=s.y+L.bot;let face='meh',armR=0.6;
+    if(running)armR=0.9+Math.sin(t*7+i)*0.25;
+    if(i===0){if(t>=T0+26*WK&&t<pd)face='meh';if(t>=pd)face='shock';if(done)face='sad',armR=0.3;}
+    else{if(t>=T0+26*WK)face='happy';if(done)face='cool',armR=2.6;}
+    stick(fx,fl,{acc:i?'beanie':'cap',face,armL:0.2,armR,look:1,scale:L.sc,bob:Math.sin(t*4+i)*2});
+    if(i===0){const ba=clamp((t-pd-0.1)/0.2)*(1-clamp((t-pd-2.2)/0.3));if(ba>0)bubble('£52 at Christmas?!',fx+130,fl-(WIDE?215:230),ba);}
+    else{const ba=clamp((t-pd-0.1)/0.2)*(1-clamp((t-pd-2.2)/0.3));if(ba>0)bubble('Just £1 left!',fx+100,fl-(WIDE?215:230),ba);}
+    // stats
+    text('SAVED SO FAR: '+gbp(saved),s.cx,s.y+L.st,WIDE?30:34,col,{stroke:7,sc:'#111',alpha:ia});
+    let ms;
+    if(i===0)ms=done?'Hit '+gbp(GOAL)+', but '+gbp(DEC[0])+' was due in December':t>=pd?'December: '+gbp(DEC[0])+' to find, at Christmas':t>=T0+26*WK?'At week 26: only '+gbp(MID[0])+' saved':'Easy start: £1, £2, £3…';
+    else ms=done?'Hit '+gbp(GOAL)+', December cost just '+gbp(DEC[1]):t>=pd?'December: just '+gbp(DEC[1])+' in total':t>=T0+26*WK?'At week 26: '+gbp(MID[1])+' already saved':'Big weeks first, while motivation is high';
+    text(ms,s.cx,s.y+L.ms,WIDE?20:24,'#9aa0b2',{weight:700,alpha:ia});
+  }
+  // header
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    const ga=done?clamp((t-T1-0.3)/0.3):0,ha=hA*(1-ga);
+    const h1='52 WEEK SAVINGS CHALLENGE:',h2='FORWARD OR REVERSE?';
+    text(h1,W/2,L.head[0],fit(h1,L.hs),'#fff',{stroke:10,sc:'#111',alpha:ha*clamp(t/0.4)});
+    text(h2,W/2,L.head[1],fit(h2,L.hs),'#ffd23f',{stroke:10,sc:'#111',alpha:ha*clamp((t-0.3)/0.4)});
+    if(t<T0){const sb='Same challenge, same '+gbp(GOAL)+'. Which order wins?';text(sb,W/2,L.sub,fit(sb,L.subfs,700),'#9aa0b2',{weight:700,alpha:hA*clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3))});}
+    else if(!done){const a=hA*clamp((t-T0)/0.3);
+      text('WEEK',W/2-35,L.sub,WIDE?26:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(cur),W/2-15,L.sub,WIDE?56:66,dec?red:'#ffd23f',{align:'left',alpha:a});
+      if(dec)text('DECEMBER',W/2+(WIDE?160:190),L.sub,WIDE?26:30,red,{weight:900,spacing:4,alpha:a});}
+    if(ga>0){
+      const r1='BOTH SAVE '+gbp(GOAL),r2='DECEMBER: £250 vs £15',r3='Same total. The order decides when it hurts.';
+      text(r1,W/2,L.head[0],fit(r1,L.hs),green,{stroke:10,sc:'#111',alpha:hA*ga});
+      text(r2,W/2,L.head[1],fit(r2,L.hs),'#ffd23f',{stroke:10,sc:'#111',alpha:hA*clamp((t-T1-0.8)/0.3)});
+      text(r3,W/2,L.sub,fit(r3,L.subfs,700),'#cfd3e0',{weight:700,alpha:hA*clamp((t-T1-1.3)/0.3)});
+    }
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,fit(s,L.es),i===L.end.length-1?green:'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.4)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4,kk=clamp((t-END-2.4)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      const [bx,byy,bw,bh,br]=C.b;g.save();g.globalAlpha=c;g.translate(bx+bw/2,byy+bh/2);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(-bw/2,-bh/2,bw,bh,br);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: 52-week challenge, £1 to £52 or reverse, no interest.',d2='Your numbers will differ. Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
