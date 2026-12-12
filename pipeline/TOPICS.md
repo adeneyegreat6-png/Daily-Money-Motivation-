@@ -30,7 +30,7 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-08 Money Saving Habits: 3 Habits vs 3 Leaks Over a Year (gym motivated-vs-disciplined) — habits.html
 - [x] 2026-12-09 Save Money Motivation: Your First £1,000 (vidIQ: "save money motivation", ~3.8k/mo) (boss machine) — first1k.html
 - [x] 2026-12-11 52 Week Savings Challenge: £1,378 in a Year (Forward vs Reverse) (pipes & barrels) — challenge52.html
-- [ ] How to Stop Living Paycheck to Paycheck (suggested: three-floor building)
+- [x] 2026-12-12 How to Stop Living Paycheck to Paycheck: Get One Month Ahead (three-floor building) — paycheck.html
 - [ ] Christmas on a Budget: The January Bill You Don't See Coming (suggested: roller-coaster)
 - [ ] How to Save Money on Groceries: The Weekly Shop Test (suggested: dark minimal comparison)
 - [ ] How to Save for a House Deposit: £20,000 in 5 Years (suggested: gym motivated-vs-disciplined)
