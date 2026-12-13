@@ -1,0 +1,145 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Christmas on a Budget: The January Bill You Don't See Coming" — roller-coaster style =====
+// Same £1,000 Christmas, two ways to pay. x-axis = 24 months: Jan (year 1) -> Christmas -> Jan bill -> next Christmas.
+// Rider A puts it all on a credit card at 24.9% APR in December (interest simplified as APR/12 = 2.075% a month,
+// rounded to the penny) and repays £100 a month from January: 12 payments, last one £32.60, interest £132.60,
+// total £1,132.60 -> still paying for it the month the next Christmas arrives, with £0 put aside.
+// Rider B saves £84 a month from January: 84*12 = £1,008 by Christmas, pays £1,000 cash, £8 left; keeps going -> £1,016 next Christmas.
+const M=24,SAVE=84,SPEND=1000,APR=0.249,PAYM=100;
+const A=[0],B=[0];let debt=0,interest=0,pays=0,lastPay=0;const INT={};
+for(let m=1;m<=M;m++){
+  if(m<12)A.push(0);else if(m===12){debt=SPEND;A.push(-debt);}
+  else{if(debt>0){const i=Math.round(debt*APR/12*100)/100;INT[m]=i;interest+=i;debt=Math.round((debt+i)*100)/100;lastPay=Math.min(PAYM,debt);debt=Math.round((debt-lastPay)*100)/100;pays++;}A.push(-debt);}
+  B.push(B[m-1]+SAVE-(m===12?SPEND:0));}
+interest=Math.round(interest*100)/100;
+console.log('interest',interest,'pays',pays,'last',lastPay,'B12',B[11]+SAVE,'B24',B[M]);
+if(interest!==132.6||pays!==12||lastPay!==32.6||A[M]!==0||B[11]+SAVE!==1008||B[12]!==8||B[M]!==1016||SAVE*12!==1008||(SPEND+interest).toFixed(2)!=='1132.60')throw new Error('numbers changed');
+const BAL=[A,B];
+function curve(Bv,k){k=clamp(k,0,M);const i=Math.floor(k),f=k-i;if(i>=M)return Bv[M];const s=(1-Math.cos(Math.PI*f))/2;return Bv[i]+(Bv[i+1]-Bv[i])*s;}
+const VF=[k=>curve(A,k),k=>curve(B,k)];
+const f2=v=>'£'+v.toFixed(2);
+
+const T0=4.6,T1=14.2,MT=(T1-T0)/M,END=15.8;
+const L=WIDE?{head:[58,124],hs:54,sub:192,subfs:28,
+   P:[{x0:130,x1:870,zero:450,sc:0.30,lab:262,my:785,ref:-1000,col:'#ff6b7d',name:'CHRISTMAS ON THE CARD',acc:'cap'},
+      {x0:1050,x1:1790,zero:790,sc:0.30,lab:262,my:822,ref:1000,col:'#3ddc84',name:'SAVES £84 A MONTH',acc:'beanie'}],
+   lfs:28,vfs:32,vdy:38,mfs:18,cs:0.2,cart:[70,38],res:[[500,890],[1420,890]],rfs:30,r2fs:24,rdy:42,mid:[960,950],midfs:26,popfs:22,popdy:100,
+   intro:[960,880,40,28],
+   end:[[90,'SAVE £84 A MONTH FROM JANUARY = £1,008 BY CHRISTMAS.']],es:44,
+   cta:{tx:860,ty:1018,ts:30,bx:1210,by:1019,bw:190,bh:56,bs:26},disc:1062,ds:15}
+ :{head:[250,335],hs:70,sub:440,subfs:34,
+   P:[{x0:120,x1:960,zero:740,sc:0.27,lab:510,my:1045,ref:-1000,col:'#ff6b7d',name:'CHRISTMAS ON THE CARD',acc:'cap'},
+      {x0:120,x1:960,zero:1480,sc:0.27,lab:1110,my:1512,ref:1000,col:'#3ddc84',name:'SAVES £84 A MONTH',acc:'beanie'}],
+   lfs:32,vfs:38,vdy:44,mfs:22,cs:0.24,cart:[84,44],res:[[540,1590],[540,1660]],rfs:32,r2fs:28,rdy:0,mid:[540,1590],midfs:34,popfs:26,popdy:120,
+   intro:[540,1590,52,34],
+   end:[[250,'SAVE £84 A MONTH'],[335,'= £1,008 BY CHRISTMAS.']],es:66,
+   cta:{tx:540,ty:1745,ts:36,bx:540,by:1818,bw:250,bh:70,bs:32},disc:1872,ds:19};
+
+const px=(P,k)=>P.x0+(P.x1-P.x0)*k/M;
+const py=(P,v)=>P.zero-v*P.sc;
+function prog(t){if(t<T0)return 0;return clamp((t-T0)/MT,0,M);}
+function bg(){g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(W/2,H*0.42,40,W/2,H*0.42,WIDE?950:900);sp.addColorStop(0,'rgba(255,210,63,.07)');sp.addColorStop(1,'rgba(255,210,63,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const x=rand(i)*W,y=rand(i+99)*H*0.95,tw=0.3+0.7*Math.abs(Math.sin(i));g.fillStyle=`rgba(255,255,255,${0.05+0.08*tw})`;g.fillRect(x,y,3,3);}}
+function track(P,f,a,draw){
+  const kmax=M*draw,rl=P.ref<0?'-£1K':'£1K';
+  g.save();g.globalAlpha=a;g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.setLineDash([10,10]);g.beginPath();g.moveTo(P.x0-20,P.zero);g.lineTo(P.x1+10,P.zero);g.stroke();
+  g.beginPath();g.moveTo(P.x0-20,py(P,P.ref));g.lineTo(P.x1+10,py(P,P.ref));g.strokeStyle=P.ref<0?'rgba(255,107,125,.4)':'rgba(255,210,63,.35)';g.stroke();g.setLineDash([]);g.restore();
+  text('£0',P.x0-30,P.zero,WIDE?20:24,'#8a90a3',{weight:800,align:'right',alpha:a});
+  text(rl,P.x0-30,py(P,P.ref),WIDE?20:24,P.ref<0?'#ff6b7d':'#ffd23f',{weight:800,align:'right',alpha:a});
+  g.save();g.globalAlpha=a*0.5;g.strokeStyle=P.col;g.lineWidth=3;
+  for(let k=0;k<=kmax+0.001&&k<=M;k+=1){const x=px(P,k),y=py(P,f(k));g.beginPath();g.moveTo(x,y);g.lineTo(x,P.zero);g.stroke();}
+  g.restore();
+  const pts=[];for(let k=0;k<=kmax;k+=0.1){pts.push([px(P,k),py(P,f(k))]);}
+  pts.push([px(P,kmax),py(P,f(kmax))]);
+  if(pts.length>1){g.save();g.globalAlpha=a;g.lineCap='round';g.lineJoin='round';
+    for(const [w,c] of [[16,'#111'],[10,P.col],[3,'rgba(255,255,255,.5)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+    g.restore();}
+  for(const [m,s,c] of [[0,'JAN','#6f7486'],[6,'JUL','#6f7486'],[12,'XMAS','#ffd23f'],[18,'JUL','#6f7486'],[24,'XMAS','#ffd23f']]){
+    text(s,px(P,m),P.my,L.mfs,c,{weight:800,alpha:a*clamp((draw*M-m+1)/1)});}
+}
+function rider(P,f,t,i){
+  const k=prog(t),x=px(P,k),v=f(k),y=py(P,v);
+  const k2=Math.min(k+0.6,M),k1=Math.max(k2-0.6,0),ang=Math.atan2(py(P,f(k2))-py(P,f(k1)),px(P,k2)-px(P,k1)+0.001);
+  const [cw,ch]=L.cart;
+  let face='happy';
+  if(!i&&t>=T0&&k>11.3&&k<=14)face='shock';
+  if(!i&&k>14)face='meh';
+  if(t>=T1)face=i?'cool':'sad';
+  const up=(i&&t>=T1)||(t<T0&&t>1.6)||(!i&&k>10.5&&k<11.8);
+  g.save();g.translate(x,y);g.rotate(clamp(ang,-1.0,1.0));
+  stick(0,-ch*0.2,{acc:P.acc,face,armL:up?2.6:0.5,armR:up?2.6:0.5,scale:L.cs,spread:0.05});
+  g.fillStyle=P.col;g.strokeStyle='#111';g.lineWidth=5;rr(-cw/2,-ch-6,cw,ch,10);g.fill();g.stroke();
+  g.fillStyle='rgba(0,0,0,.25)';rr(-cw/2+6,-ch+4,cw-12,8,4);g.fill();
+  for(const s of [-1,1]){g.fillStyle='#222';g.beginPath();g.arc(s*cw*0.3,-6,9,0,7);g.fill();g.fillStyle='#aaa';g.beginPath();g.arc(s*cw*0.3,-6,4,0,7);g.fill();}
+  g.restore();
+}
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const build=eOut(clamp((t-0.8)/2.8));
+  const k=prog(t),mon=Math.max(1,Math.min(M,Math.ceil(k)));
+  L.P.forEach((P,i)=>{const a=clamp((t-0.6-i*0.3)/0.4),f=VF[i];
+    track(P,f,a,build);
+    const v=f(k);
+    text(P.name,P.x0-10,P.lab,L.lfs,P.col,{align:'left',stroke:7,sc:'#111',alpha:a,spacing:1});
+    const vs=v<-0.5?gbp(-v)+' OWED':gbp(Math.max(0,v))+' SAVED';
+    text(vs,P.x0-10,P.lab+L.vdy,L.vfs,v<-0.5?'#ff8a96':'#fff',{align:'left',stroke:8,sc:'#111',alpha:a});
+    if(a>0){g.save();g.globalAlpha=a;rider(P,f,t,i);g.restore();}
+  });
+  const PA=L.P[0],PB=L.P[1];
+  // intro: the maths
+  if(t>1.6&&t<T0){const out=1-clamp((t-T0+0.5)/0.4),[bx,by,dy,fs]=L.intro;
+    [['£1,000 CHRISTMAS ON A CARD (24.9% APR)','#ff8a96'],['= £100 A MONTH FOR 12 MONTHS','#fff'],['OR SAVE £84 A MONTH FROM JANUARY','#3ddc84']].forEach(([n,c],j)=>text(n,bx,by+j*dy,fs,c,{stroke:7,sc:'#111',alpha:clamp((t-1.8-j*0.55)/0.3)*out}));
+  }
+  // monthly events
+  const lo=WIDE?[260,800]:[250,830],lob=WIDE?[1180,1720]:[250,830];
+  for(let m=1;m<=M;m++){const tt=T0+(m-0.5)*MT,age=(t-tt)/0.8;
+    if(age>0&&age<1){
+      let sa=null,ca='#ff5a6e';
+      if(m===6){sa='NOTHING PUT ASIDE';ca='#9aa0b2';}
+      else if(m===12)sa='-£1,000 ON THE CARD';
+      else if(m===13)sa='JANUARY BILL: £100';
+      else if(m===16||m===20)sa='+'+f2(INT[m])+' INTEREST';
+      else if(m===24){sa='LAST PAYMENT '+f2(lastPay);ca='#ffd23f';}
+      if(sa)pop(sa,clamp(px(PA,m),lo[0],lo[1]),py(PA,A[m])-L.popdy*(m===12||m===24?0.7:1),age,ca,L.popfs);
+      let sb=null,cb='#3ddc84';
+      if(m===12){sb='PAID £1,000 CASH';cb='#ffd23f';}
+      else if(m===24)sb='£1,016 READY';
+      else if([1,4,7,16,19,22].includes(m))sb='+£84';
+      if(sb)pop(sb,clamp(px(PB,m),lob[0],lob[1]),py(PB,B[m])-L.popdy*0.8,age,cb,L.popfs);}}
+  if(t>=T0-0.3&&t<T1){const a=clamp((t-T0+0.3)/0.3)*(1-clamp((t-T1+0.3)/0.3));
+    text('MONTH '+mon+' OF '+M,L.mid[0],L.mid[1],L.midfs,'#cfd3e0',{weight:900,stroke:6,sc:'#111',alpha:a});}
+  if(t>=T1){const a=clamp((t-T1)/0.3),b=clamp((t-T1-0.4)/0.3);
+    if(WIDE){text('£1,132.60 PAID',L.res[0][0],L.res[0][1],L.rfs,'#ff6b7d',{stroke:8,sc:'#111',alpha:a});
+      text('Still paying it off next December',L.res[0][0],L.res[0][1]+L.rdy,L.r2fs,'#ff8a96',{weight:700,alpha:b});
+      text('£1,000 PAID',L.res[1][0],L.res[1][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('£1,016 ready for next Christmas',L.res[1][0],L.res[1][1]+L.rdy,L.r2fs,'#cfd3e0',{weight:700,alpha:b});}
+    else{text('CARD: £1,132.60  ·  SAVER: £1,000',L.res[0][0],L.res[0][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('Next Christmas: £0 put aside vs £1,016 ready.',L.res[1][0],L.res[1][1],L.r2fs,'#cfd3e0',{weight:700,alpha:b});}}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('CHRISTMAS ON A BUDGET:',W/2,L.head[0],L.hs*(WIDE?1:0.86),'#fff',{stroke:10,sc:'#111',alpha:hA*clamp(t/0.4)});
+    text('THE JANUARY BILL',W/2,L.head[1],L.hs*(WIDE?1:0.86),'#ff6b7d',{stroke:10,sc:'#111',alpha:hA*clamp((t-0.3)/0.4)});
+    const sub=t<T0?'Same £1,000 Christmas. Two ways to pay.':t<T1?'Card now, pay later. Or save first.':'One paid £132.60 extra. One paid £0.';
+    const sa=t<T0?clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3)):t<T1?clamp((t-T0)/0.3)*(1-clamp((t-T1+0.3)/0.3)):clamp((t-T1)/0.3);
+    text(sub,W/2,L.sub,L.subfs,'#9aa0b2',{weight:700,alpha:hA*sa});
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,L.es,i===L.end.length-1?'#3ddc84':'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.3)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4,kk=clamp((t-END-2.4)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(-C.bw/2,-C.bh/2,C.bw,C.bh,C.bh/2);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by+1,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: 24.9% APR charged monthly (APR÷12), £100 repayments, no savings interest.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+
+window.render=render;render(0);
+</script></body></html>
