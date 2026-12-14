@@ -32,6 +32,6 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-11 52 Week Savings Challenge: £1,378 in a Year (Forward vs Reverse) (pipes & barrels) — challenge52.html
 - [x] 2026-12-12 How to Stop Living Paycheck to Paycheck: Get One Month Ahead (three-floor building) — paycheck.html
 - [x] 2026-12-13 Christmas on a Budget: The January Bill You Don't See Coming (roller-coaster) — xmasbill.html
-- [ ] How to Save Money on Groceries: The Weekly Shop Test (suggested: dark minimal comparison)
+- [x] 2026-12-14 How to Save Money on Groceries: The Weekly Shop Test (dark minimal comparison) — groceries.html
 - [ ] How to Save for a House Deposit: £20,000 in 5 Years (suggested: gym motivated-vs-disciplined)
 (Added 2026-12-11 without keyword data: vidIQ and Semrush had no credits that day. Check volumes with vidIQ when credits return.)
