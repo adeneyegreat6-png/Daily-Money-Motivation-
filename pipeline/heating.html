@@ -1,0 +1,142 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "How to Save Money on Energy Bills: The Winter Heating Test" — pipes & barrels =====
+// Same house, same winter (26 weeks, Oct-Mar). Heating assumed to cost 50p an hour to run (illustration).
+// A: heating on 8 hours a day. B: timer set, 6 hours a day.
+const WEEKS=26,RATE=0.5,HRS=[8,6];
+const WEEKLY=HRS.map(h=>h*7*RATE);               // £28, £21
+const TOTAL=WEEKLY.map(w=>w*WEEKS);              // £728, £546
+const SAVE=TOTAL[0]-TOTAL[1];                    // £182
+const HALF=WEEKLY.map(w=>w*13);                  // £364, £273
+console.log('weekly',WEEKLY,'total',TOTAL,'save',SAVE,'half',HALF);
+if(WEEKLY[0]!==28||WEEKLY[1]!==21||TOTAL[0]!==728||TOTAL[1]!==546||SAVE!==182||HALF[0]!==364||HALF[1]!==273||(WEEKLY[0]-WEEKLY[1])!==7||2*182*RATE!==182)throw new Error('numbers changed');
+const GOAL=TOTAL[0];
+const MONTHS=['OCTOBER','NOVEMBER','DECEMBER','JANUARY','FEBRUARY','MARCH'];
+const monthOf=wk=>MONTHS[Math.min(5,Math.floor((wk-1)/(WEEKS/6)))];
+
+const T0=3.8,WK=0.32,T1=T0+WEEKS*WK,END=15.6; // T1=12.12
+const L=WIDE?{
+   sec:[{cx:480,y:300},{cx:1440,y:300}],pipe:50,top:100,bot:380,nm:415,st:485,ms:530,
+   bx:40,bw:420,figdx:-345,sc:0.42,pipeW:34,plx:-330,
+   head:[62,130],hs:54,sub:202,subfs:30,lab:30,end:[[80,'SAME HOUSE, SAME WINTER.'],[152,'TIMER ON. £182 KEPT.']],es:58,maxw:1800,
+   cta:{tx:840,ty:1018,ts:30,b:[1105,990,190,56,28],bx:1200,by:1019,bs:26},disc:1062,ds:15}
+ :{sec:[{cx:540,y:470},{cx:540,y:1095}],pipe:60,top:120,bot:400,nm:432,st:500,ms:542,
+   bx:40,bw:480,figdx:-410,sc:0.45,pipeW:36,plx:-390,
+   head:[210,290],hs:58,sub:375,subfs:34,lab:32,end:[[210,'SAME HOUSE, SAME WINTER.'],[290,'TIMER ON. £182 KEPT.']],es:64,maxw:1000,
+   cta:{tx:540,ty:1752,ts:38,b:[425,1800,230,68,34],bx:540,by:1835,bs:30},disc:1676,ds:19};
+const NAMES=['HEATING ON 8 HOURS A DAY','TIMER SET: 6 HOURS A DAY'],COLS=['#ff9a3d','#7cc7ff'];
+const green='#3ddc84',red='#ff5a6e';
+function fit(s,size,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>L.maxw?size*L.maxw/w:size;}
+function shade(c){const n=parseInt(c.slice(1),16);return `rgb(${((n>>16)*0.62)|0},${(((n>>8)&255)*0.62)|0},${((n&255)*0.62)|0})`;}
+function pillTag(s,x,y,col,fs,a=1){if(a<=0)return;g.save();g.globalAlpha=a;g.font=`900 ${fs}px ${F}`;const w=g.measureText(s).width+fs*1.3,h=fs*1.7;
+  g.fillStyle='#fff';rr(x-w/2,y-h/2,w,h,h/2);g.fill();g.strokeStyle=col;g.lineWidth=5;rr(x-w/2,y-h/2,w,h,h/2);g.stroke();g.restore();text(s,x,y+1,fs,'#16171b',{alpha:a});}
+function bg(){
+  const grd=g.createLinearGradient(0,0,0,H);grd.addColorStop(0,'#15171c');grd.addColorStop(0.6,'#1f2228');grd.addColorStop(1,'#0e0f12');g.fillStyle=grd;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=3;const bh=WIDE?100:130,bwid=WIDE?190:200;
+  for(let r=0;r*bh<H;r++){const y=r*bh;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();for(let x=(r%2)*bwid/2;x<W;x+=bwid){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+bh);g.stroke();}}
+  const hb=g.createLinearGradient(0,0,0,WIDE?240:430);hb.addColorStop(0,'rgba(8,9,12,.96)');hb.addColorStop(1,'rgba(8,9,12,0)');g.fillStyle=hb;g.fillRect(0,0,W,WIDE?240:430);
+  for(const s of L.sec){const fy=s.y+L.bot;g.fillStyle='rgba(10,11,14,.75)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,(WIDE?H-fy:L.ms+34-L.bot));g.fillStyle='rgba(255,255,255,.08)';g.fillRect(WIDE?s.cx-480:0,fy,WIDE?960:W,3);}
+  if(WIDE){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(958,280,4,600);}
+}
+function pipe(s,col,x){const y=s.y+L.pipe,w=L.pipeW,x0=WIDE?s.cx-480:0;
+  g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x0,y-w/2+7,x+w/2-x0,w);
+  let gr=g.createLinearGradient(0,y-w/2,0,y+w/2);gr.addColorStop(0,col);gr.addColorStop(0.3,'#ffffff55');gr.addColorStop(0.31,col);gr.addColorStop(1,shade(col));g.fillStyle=gr;g.fillRect(x0,y-w/2,x+w/2-x0,w);
+  const yb=s.y+L.top-20;gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,col);gr.addColorStop(0.35,'#ffffff55');gr.addColorStop(0.36,col);gr.addColorStop(1,shade(col));
+  g.fillStyle=gr;g.fillRect(x-w/2,y,w,yb-y);g.fillStyle=shade(col);rr(x-w/2-6,yb-18,w+12,18,5);g.fill();g.fillStyle='#111';g.beginPath();g.ellipse(x,yb,w/2,6,0,0,7);g.fill();
+}
+function barrel(x,w,top,bot,fill,{warn=false,t=0}={}){
+  const h=bot-top;
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+8,bot,w*0.6,12,0,0,7);g.fill();
+  g.fillStyle=warn?'#4a2a30':'#3a3d45';rr(x-w/2,top,w,h,18);g.fill();
+  if(warn){g.save();g.strokeStyle=red;g.lineWidth=6;g.globalAlpha=0.55+0.45*Math.sin(t*12);rr(x-w/2-6,top-6,w+12,h+12,22);g.stroke();g.restore();}
+  const ww=w-80,wx=x-ww/2,wy=top+30,wh=h-60;
+  g.fillStyle='#14151a';rr(wx,wy,ww,wh,12);g.fill();
+  const fh=wh*clamp(fill);
+  if(fh>0){g.save();rr(wx,wy,ww,wh,12);g.clip();const gg=g.createLinearGradient(0,wy+wh-fh,0,wy+wh);gg.addColorStop(0,'#ffb347');gg.addColorStop(1,'#c2421c');g.fillStyle=gg;g.fillRect(wx,wy+wh-fh,ww,fh);
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(wx,wy+wh-fh,ww,3);g.restore();}
+  // half-way marker
+  g.strokeStyle='rgba(255,255,255,.22)';g.setLineDash([10,8]);g.lineWidth=2;g.beginPath();g.moveTo(wx,wy+wh/2);g.lineTo(wx+ww,wy+wh/2);g.stroke();g.setLineDash([]);
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;rr(wx,wy,ww,wh,12);g.stroke();
+  g.fillStyle='#2b2d33';for(const yy of [top+12,bot-24])g.fillRect(x-w/2,yy,w,10);
+  g.fillStyle='#4a4e58';g.beginPath();g.ellipse(x,top,w/2,18,0,0,7);g.fill();g.fillStyle='#121317';g.beginPath();g.ellipse(x,top,w/2-9,12,0,0,7);g.fill();
+}
+const weekAt=t=>clamp((t-T0)/WK,0,WEEKS);
+const costAt=(i,wk)=>WEEKLY[i]*wk;
+function flame(x,y,s,t,a){if(a<=0)return;g.save();g.globalAlpha=a;g.translate(x,y);const k=1+0.08*Math.sin(t*14);g.scale(s,s*k);
+  g.fillStyle='#ff6a2a';g.beginPath();g.moveTo(0,-34);g.bezierCurveTo(22,-10,20,14,0,18);g.bezierCurveTo(-20,14,-22,-10,0,-34);g.fill();
+  g.fillStyle='#ffd23f';g.beginPath();g.moveTo(0,-14);g.bezierCurveTo(10,0,9,12,0,14);g.bezierCurveTo(-9,12,-10,0,0,-14);g.fill();g.restore();}
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const wk=weekAt(t),running=t>=T0&&t<T1,done=t>=T1,cur=Math.min(WEEKS,Math.floor(wk)+1);
+  const pH=T0+13*WK,pW=T0+20*WK;
+  for(let i=0;i<2;i++){
+    const s=L.sec[i],sa=clamp((t-0.5-i*0.5)/0.4),col=COLS[i],x=s.cx+L.bx;
+    const top=s.y+L.top,bot=s.y+L.bot,by=top+(bot-top)/2;
+    g.save();g.globalAlpha=sa;pipe(s,'#ff8a3d',x);g.restore();
+    text(NAMES[i],s.cx,s.y,L.lab,col,{stroke:7,sc:'#111',alpha:sa});
+    pillTag(HRS[i]+' HRS/DAY',s.cx+L.plx,s.y+L.pipe,'#ff8a3d',WIDE?16:20,sa);
+    const cost=costAt(i,wk);
+    // coins of heating cost dropping each week (A: 4 coins, B: 3 coins)
+    for(let w=0;w<WEEKS;w++){const s0=T0+w*WK,nc=HRS[i]/2;
+      for(let c=0;c<nc;c++){const age=t-s0-c*0.05;if(age<0||age>0.3)continue;
+        const yy=top-20+(bot-top-60)*(1-clamp(cost/GOAL))*eIn(age/0.3)+10;coin(x+(rand(c+w*7+i)-0.5)*30,Math.min(yy,bot-40),WIDE?10:11,c+t*9);}}
+    g.save();g.globalAlpha=sa;barrel(x,L.bw,top,bot,cost/GOAL,{warn:i===0&&t>=pW&&!done,t});g.restore();
+    text(gbp(cost),x,by,WIDE?46:52,'#fff',{stroke:8,sc:'#111',alpha:sa});
+    if(t>=T0)text('heating bill',x,by+(WIDE?44:50),WIDE?22:24,'#cfd3e0',{weight:800,stroke:6,sc:'#111',alpha:sa});
+    const ia=clamp((t-T0+0.3)/0.3);
+    const wkLabel=done?'WINTER DONE: 26 WEEKS':'WEEK '+cur+': '+gbp(WEEKLY[i])+' OF HEATING';
+    text(wkLabel,x,s.y+L.nm,WIDE?22:26,'#cfd3e0',{weight:800,spacing:1,alpha:ia});
+    if(t>=pH&&t<pH+1.2)pop('HALF WINTER: '+gbp(HALF[i]),x,top-34,(t-pH)/1.2,i?green:'#ffd23f',WIDE?30:34);
+    if(i===1&&t>=T1&&t<T1+1.6)pop(gbp(SAVE)+' KEPT',x,top-34,(t-T1)/1.6,green,WIDE?36:40);
+    // figure + little radiator flame
+    const fx=s.cx+L.figdx,fl=s.y+L.bot;let face='meh',armR=0.6;
+    if(running)armR=0.9+Math.sin(t*7+i)*0.25;
+    if(i===0){face=t<pW?'cool':'shock';if(done)face='sad',armR=0.3;}
+    else{if(t>=pH)face='happy';if(done)face='cool',armR=2.6;}
+    stick(fx,fl,{acc:i?'beanie':'cap',face,armL:0.2,armR,look:1,scale:L.sc,bob:Math.sin(t*4+i)*2});
+    const on=i===0?true:((t*1.2)%1)<0.75;flame(fx+(WIDE?70:80),fl-(WIDE?40:44),WIDE?0.8:0.9,t,sa*(on?1:0.25));
+    const ba=clamp((t-pW-0.1)/0.2)*(1-clamp((t-pW-2.4)/0.3));
+    if(ba>0)bubble(i?'Jumper on, timer set!':'Why is it SO high?!',fx+(i?150:140),fl-(WIDE?215:230),ba);
+    // stats
+    text('SO FAR: '+gbp(cost),s.cx,s.y+L.st,WIDE?30:34,col,{stroke:7,sc:'#111',alpha:ia});
+    let ms;
+    if(i===0)ms=done?'Winter heating: '+gbp(TOTAL[0])+' (8 hrs x 50p x 182 days)':t>=pW?'On all day, even in empty rooms':'Heating on whenever it feels chilly';
+    else ms=done?'Winter heating: '+gbp(TOTAL[1])+' (6 hrs x 50p x 182 days)':t>=pW?'2 hours less a day = £7 a week':'Timer on before waking and after work';
+    text(ms,s.cx,s.y+L.ms,WIDE?20:24,'#9aa0b2',{weight:700,alpha:ia});
+  }
+  // header
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    const ga=done?clamp((t-T1-0.3)/0.3):0,ha=hA*(1-ga);
+    const h1='HOW TO SAVE MONEY ON ENERGY BILLS:',h2='THE WINTER HEATING TEST';
+    text(h1,W/2,L.head[0],fit(h1,L.hs),'#fff',{stroke:10,sc:'#111',alpha:ha*clamp(t/0.4)});
+    text(h2,W/2,L.head[1],fit(h2,L.hs),'#ffd23f',{stroke:10,sc:'#111',alpha:ha*clamp((t-0.3)/0.4)});
+    if(t<T0){const sb='Same house, same winter. Who pays less?';text(sb,W/2,L.sub,fit(sb,L.subfs,700),'#9aa0b2',{weight:700,alpha:hA*clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3))});}
+    else if(!done){const a=hA*clamp((t-T0)/0.3);
+      text('WEEK',W/2-35,L.sub,WIDE?26:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(cur),W/2-15,L.sub,WIDE?56:66,'#ffd23f',{align:'left',alpha:a});
+      g.save();g.font=`900 ${WIDE?56:66}px ${F}`;const nw=g.measureText(String(cur)).width;g.restore();
+      text(monthOf(cur),W/2-15+nw+(WIDE?22:28),L.sub,WIDE?26:30,'#7cc7ff',{align:'left',weight:900,spacing:4,alpha:a});}
+    if(ga>0){
+      const r1=gbp(TOTAL[0])+' vs '+gbp(TOTAL[1]),r2=gbp(SAVE)+' SAVED THIS WINTER',r3='Two hours less heating a day = £7 a week.';
+      text(r1,W/2,L.head[0],fit(r1,L.hs),'#fff',{stroke:10,sc:'#111',alpha:hA*ga});
+      text(r2,W/2,L.head[1],fit(r2,L.hs),green,{stroke:10,sc:'#111',alpha:hA*clamp((t-T1-0.8)/0.3)});
+      text(r3,W/2,L.sub,fit(r3,L.subfs,700),'#cfd3e0',{weight:700,alpha:hA*clamp((t-T1-1.3)/0.3)});
+    }
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,fit(s,L.es),i===L.end.length-1?green:'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.4)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4,kk=clamp((t-END-2.4)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      const [bx,byy,bw,bh,br]=C.b;g.save();g.globalAlpha=c;g.translate(bx+bw/2,byy+bh/2);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(-bw/2,-bh/2,bw,bh,br);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: heating assumed at 50p an hour, 26 winter weeks.',d2='Your costs will differ. Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>

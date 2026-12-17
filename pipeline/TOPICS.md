@@ -36,7 +36,7 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-15 How to Save for a House Deposit: £20,000 in 5 Years (gym motivated-vs-disciplined) — deposit.html
 (Added 2026-12-11 without keyword data: vidIQ and Semrush had no credits that day. Check volumes with vidIQ when credits return.)
 - [x] 2026-12-16 How to Pay Off Credit Card Debt: The Minimum Payment Trap (£1,500 at 24.9%: minimums 9 yrs 8 mths/£1,980 interest vs £75 fixed 27 mths/£458) (boss machine) — mintrap.html
-- [ ] How to Save Money on Energy Bills: The Winter Heating Test (pipes & barrels)
+- [x] 2026-12-17 How to Save Money on Energy Bills: The Winter Heating Test (heating at 50p/hr, 26 weeks: 8 hrs/day £728 vs 6 hrs/day £546 = £182 saved, £7/week) (pipes & barrels) — heating.html
 - [ ] Financial Goals for the New Year: One Money Goal vs Five (three-floor building)
 - [ ] How to Get Out of Your Overdraft: The Monthly Payday Dip (roller-coaster)
 - [ ] Car Finance vs Saving Up: The Real Cost of the Monthly Payment (dark minimal comparison)
