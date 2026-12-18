@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Financial Goals for the New Year: One Money Goal vs Five" — three-floor building, same £200/month spare on every floor =====
+// Top floor: all £200/mo into ONE £1,000 goal at a time -> goal 1 done month 5, goal 2 done month 10, £400 into goal 3 by month 12.
+// 1st floor: £40/mo into each of FIVE £1,000 goals -> each pot £480 (48%) after 12 months, 0 goals finished. Same £2,400 saved.
+// Ground: no written goal, "save whatever's left" -> £0.
+const SPARE=200,M=12,GOAL=1000,N5=5,EACH=SPARE/N5;
+const per=[Array(M).fill(SPARE),Array(M).fill(SPARE),Array(M).fill(0)];
+const cum=per.map(a=>{const c=[0];for(let m=0;m<M;m++)c.push(c[m]+a[m]);return c;});
+const TOT=cum.map(c=>c[M]);
+const doneTop=v=>Math.floor(v/GOAL+1e-9), doneFive=v=>Math.floor((v/N5)/GOAL+1e-9);
+const G1=cum[0].findIndex(v=>v>=GOAL), G2=cum[0].findIndex(v=>v>=2*GOAL);
+// checks: £40 each; £2,400 saved on both top floors; top finishes goal 1 at month 5, goal 2 at month 10, 2 done + £400 into goal 3;
+// five-goal floor: each pot £480 = 48%, 0 done; ground £0
+console.assert(EACH===40&&TOT[0]===2400&&TOT[1]===2400&&TOT[2]===0&&G1===5&&G2===10&&doneTop(TOT[0])===2&&TOT[0]-2*GOAL===400
+  &&TOT[1]/N5===480&&doneFive(TOT[1])===0&&cum[1].every(v=>v/N5<GOAL),'numbers');
+console.log('totals',TOT,'goals at months',G1,G2,'five pots each',TOT[1]/N5);
+
+const T_INTRO=[5.0,3.4,1.8], T0=7.0, T1=14.0, END=15.6, MT=(T1-T0)/M;
+const L=WIDE?{head:[58,124],hs:54,sub:192,subfs:28,top:300,fh:200,bx:330,bw:1260,roof:50,rfs:24,sc:0.34,figx:80,
+   lab:[34,22],desc:21,ix:760,tx:150,amt:54,asub:18,popfs:30,end:118,es:60,res:34,j5:58,
+   cta:{tx:860,ty:1018,ts:30,b:[1115,990,190,56,28],bx:1210,by:1019,bs:26},disc:1062,ds:15}
+ :{head:[250,335],hs:72,sub:445,subfs:34,top:600,fh:290,bx:50,bw:980,roof:60,rfs:28,sc:0.5,figx:100,
+   lab:[40,28],desc:24,ix:430,tx:190,amt:62,asub:20,popfs:38,end:300,es:62,res:38,j5:64,
+   cta:{tx:540,ty:1660,ts:34,b:[420,1696,240,66,33],bx:540,by:1729,bs:30},disc:1545,ds:19};
+const GREEN='#3ddc84',RED='#ff5a6e',YEL='#ffd23f',GREY='#8f95a6';
+const FL=[
+ {n:'ONE GOAL AT A TIME',d:'all £200 a month into goal #1',col:GREEN,acc:'tie',plan:'into one goal'},
+ {n:'FIVE GOALS AT ONCE',d:'£40 a month into each of 5 goals',col:YEL,acc:'beanie',plan:'split 5 ways'},
+ {n:'NO GOAL WRITTEN DOWN',d:'"I\'ll save whatever is left"',col:RED,acc:'cap',plan:'nothing planned'},
+];
+const NAMES=['EMERGENCY FUND','HOLIDAY','NEW LAPTOP'];
+function fit(s,size,maxW,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>maxW?size*maxW/w:size;}
+const lerpArr=(A,m)=>{const i=Math.floor(m),f=m-i;return i>=M?A[M]:A[i]+(A[i+1]-A[i])*f;};
+function jar(x,y,s,fill,a,col=YEL){if(a<=0)return;g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);
+  g.fillStyle='rgba(255,255,255,.08)';g.strokeStyle='#cfd3e0';g.lineWidth=5;rr(-38,-50,76,100,14);g.fill();g.stroke();
+  const h=92*clamp(fill);if(h>0.5){g.fillStyle=col;rr(-33,46-h,66,h,Math.min(10,h/2));g.fill();}g.fillStyle='#cfd3e0';rr(-30,-62,60,14,5);g.fill();g.restore();}
+
+function render(t){
+  g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const {top,fh,bw,bx}=L, bot=top+3*fh;
+  const sp=g.createRadialGradient(W/2,top+fh*1.5,60,W/2,top+fh*1.5,WIDE?950:900);sp.addColorStop(0,'rgba(255,255,255,.06)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.fillStyle='#22252d';g.fillRect(0,bot,W,4);
+  const mF=clamp((t-T0)/(T1-T0))*M, running=t>=T0&&t<T1, ph=((t-T0)/MT)%1, mi=Math.min(M-1,Math.floor(mF));
+  const ap=clamp((t-0.3)/0.4);
+  g.save();g.globalAlpha=ap;g.fillStyle='#1a1c23';g.beginPath();g.moveTo(bx-18,top);g.lineTo(bx+bw/2,top-L.roof);g.lineTo(bx+bw+18,top);g.closePath();g.fill();g.restore();
+  text('SAME £200 A MONTH SPARE ON EVERY FLOOR',bx+bw/2,top-L.roof*0.38,L.rfs,'#cfd3e0',{spacing:3,alpha:ap});
+  for(let f=0;f<3;f++){
+    const D=FL[f],y=top+f*fh,fa=clamp((t-0.5-(2-f)*0.15)/0.4),ti=T_INTRO[f],rev=clamp((t-ti)/0.35);
+    const win=t>=T1&&f===0?0.5+0.5*Math.sin((t-T1)*6):0;
+    g.save();g.globalAlpha=fa;g.fillStyle=['#10131a','#0f1117','#0e0f14'][f];g.fillRect(bx,y,bw,fh);
+    if(win>0){g.fillStyle=`rgba(61,220,132,${0.07+0.05*win})`;g.fillRect(bx,y,bw,fh);}
+    g.strokeStyle=t>=T1&&f===0?GREEN:'#2a2d36';g.lineWidth=4;g.strokeRect(bx,y,bw,fh);g.fillStyle=rev>0?D.col:'#2a2d36';g.fillRect(bx,y,10,fh);g.restore();
+    const lx=bx+L.tx;
+    text(D.n,lx,y+L.lab[0],L.lab[1],D.col,{align:'left',spacing:2,alpha:fa*Math.max(0.3,rev)});
+    text(D.d,lx,y+L.lab[0]+L.lab[1]*1.25,L.desc,GREY,{align:'left',weight:700,alpha:fa*rev});
+    const fx=bx+L.figx,feet=y+fh-10;
+    let face=f===2?'happy':'happy',armR=0.2;
+    if(f===2&&t>ti+1.4)face='meh';
+    if(f===2&&t>T0+3)face='sad';
+    if(f===0&&running&&ph<0.4)armR=1.2;
+    if(f===1&&running&&ph>0.3&&ph<0.6)armR=0.9;
+    if(t>=T1)face=f===0?'cool':f===1?'meh':'sad';
+    g.save();g.globalAlpha=fa;stick(fx,feet,{acc:D.acc,face,armL:0.15,armR,look:1,scale:L.sc,bob:Math.sin(t*4+f)*2});g.restore();
+    const ix=bx+L.ix, iy=y+fh*0.62, isc=WIDE?0.72:1;
+    const v=t<T0?0:lerpArr(cum[f],mF);
+    if(f===2){
+      const ba=clamp((t-ti-0.2)/0.3)*(1-clamp((t-ti-1.6)/0.3));
+      if(ba>0)bubble('New year, new me!',ix+(WIDE?40:10),iy-(WIDE?40:60),ba);
+      if(t>ti+1.4){const a=clamp((t-ti-1.4)/0.3);
+        text('LEFT TO SAVE EACH MONTH',ix,iy-(WIDE?22:30),L.asub,GREY,{weight:800,spacing:2,alpha:a});
+        text('£0',ix,iy+(WIDE?18:26),L.amt*0.8,'#5d6272',{alpha:a});}
+    } else if(f===1){ // five small jars, £40 each
+      const ea=clamp((t-ti-0.2)/0.3);
+      if(ea>0){const sp5=L.j5, s5=isc*0.55, each=v/N5;
+        for(let k=0;k<N5;k++){const jx=ix+(k-2)*sp5;jar(jx,iy+(WIDE?6:8),s5,each/GOAL,ea);
+          text('£1k',jx,iy+(WIDE?6:8)+(WIDE?40:44),L.asub*0.8,GREY,{weight:800,alpha:ea});}
+        const lab=t<T0?'5 × £40 a month':(t>=T1?'each pot only 48% full':gbp(each)+' in each pot');
+        text(lab,ix,iy-(WIDE?50:66),L.desc,'#e9ecf3',{weight:800,alpha:ea});
+        if(running){const k=Math.floor(ph*5)%5,p=(ph*5)%1;coin(ix+(k-2)*sp5,iy-(WIDE?40:50)+p*(WIDE?30:40),8*isc,p*6);}}
+    } else { // one big jar, goal by goal
+      const ea=clamp((t-ti-0.2)/0.3);
+      if(ea>0){const idx=Math.min(2,doneTop(v)),fill=(v-idx*GOAL)/GOAL;
+        const jx=ix+(WIDE?-40:-40);
+        jar(jx,iy+(WIDE?4:6),isc*0.85,fill,ea,GREEN);
+        const nm=NAMES[idx]+' £1,000';
+        text(t<T0?'goal #1: '+nm:'goal #'+(idx+1)+': '+nm,jx,iy-(WIDE?54:70),fit('goal #1: EMERGENCY FUND £1,000',L.desc,WIDE?330:380,800),'#e9ecf3',{weight:800,alpha:ea});
+        if(running){for(let k=0;k<3;k++){const p=(ph*3+k/3)%1;coin(jx+(k-1)*14,iy-44*isc+p*40*isc,9*isc,p*6);}}
+        // ticks for finished goals
+        for(let k=0;k<2;k++){const tk=T0+(k===0?G1:G2)*MT,a=clamp((t-tk)/0.25);
+          if(a>0){const sc=0.7+0.3*back(a);g.save();g.globalAlpha=a*ea;g.translate(jx+(WIDE?100:110)+k*(WIDE?62:74),iy+(WIDE?4:6));g.scale(sc,sc);
+            g.fillStyle=GREEN;g.beginPath();g.arc(0,0,WIDE?24:30,0,7);g.fill();g.restore();
+            text('✓',jx+(WIDE?100:110)+k*(WIDE?62:74),iy+(WIDE?6:8),(WIDE?26:32)*sc,'#07080b',{alpha:a*ea});}}
+      }
+    }
+    // right-hand counter
+    const ax=bx+bw-30, ay=y+fh*0.5;
+    if(t<T0-0.2){const a=rev*(1-clamp((t-T0+0.5)/0.3));
+      text(gbp(per[f][0])+'/mo',ax,ay,L.amt,D.col,{align:'right',alpha:a});
+      text(D.plan,ax,ay+L.amt*0.82,L.asub,GREY,{align:'right',weight:700,alpha:a});
+    } else {
+      const a=clamp((t-T0+0.2)/0.3), dn=f===0?doneTop(v):f===1?doneFive(v):0;
+      text(gbp(v),ax,ay,L.amt*1.05,D.col,{align:'right',alpha:a});
+      text('GOALS DONE: '+dn,ax,ay+L.amt*0.9,L.asub*1.15,dn>0?GREEN:GREY,{align:'right',weight:900,spacing:1,alpha:a});
+      if(running){const add=per[f][mi];pop('+'+gbp(add),ax-(WIDE?60:80),ay-L.amt*0.85,ph*1.5,add>0?D.col:GREY,L.popfs);}
+    }
+  }
+  if(t>=T1){const a=clamp((t-T1-0.2)/0.4),sc=0.85+0.15*back(a),s='SAME £2,400 SAVED: ONE GOAL = 2 DONE, FIVE = 0';
+    text(s,W/2,L.sub,fit(s,L.res,W-80)*sc,GREEN,{alpha:a,stroke:6});}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('FINANCIAL GOALS',W/2,L.head[0],fit('FINANCIAL GOALS',L.hs,W-80),'#fff',{alpha:hA*clamp(t/0.4)});
+    text('FOR THE NEW YEAR',W/2,L.head[1],fit('FOR THE NEW YEAR',L.hs,W-80),YEL,{alpha:hA*clamp((t-0.3)/0.4)});
+    const sa=hA*clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.6)/0.3)),s1='One money goal vs five. Who finishes one?';
+    if(sa>0)text(s1,W/2,L.sub,fit(s1,L.subfs,W-80,700),'#9aa0b2',{weight:700,alpha:sa});
+    if(t>=T0-0.3&&t<T1){const mm=Math.max(1,Math.min(M,Math.ceil(mF)));const a=hA*clamp((t-T0+0.3)/0.3);
+      text('MONTH',W/2-14,L.sub,WIDE?26:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(mm)+(mm===12?' (1 YEAR)':''),W/2+6,L.sub,WIDE?44:56,YEL,{align:'left',alpha:a});}
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    text('PICK ONE GOAL. FINISH IT.',W/2,L.end,fit('PICK ONE GOAL. FINISH IT.',L.es,W-80),GREEN,{alpha:a});
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const at=2.4,pressed=t>END+at,k=clamp((t-END-at)/0.15),sq=1-0.08*Math.sin(Math.PI*k),[bx0,by0,bw0,bh0,br]=C.b;
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':YEL;rr(-bw0/2,-bh0/2,bw0,bh0,br);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: £200/month set aside, £1,000 goals, 12 months, no interest.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,fit(d1,L.ds,W-60,500),'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
