@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "How to Get Out of Your Overdraft: The Monthly Payday Dip" — roller-coaster style =====
+// Both riders are paid £1,800 a month and dip £500 into an arranged overdraft just before every payday.
+// Rider A spends the whole £1,800 each month: the dip is -£500 every month, 12 times. Still in it after a year.
+// Rider B spends £50 less each month (£1,750): each dip is £50 shallower: -£450, -£400 ... £0 at month 10, +£100 at month 12.
+// Interest check: 39.9% EAR charged daily on the overdrawn balance, 30-day months, spending spread evenly:
+// A pays about £26 in a year, B about £7.
+const M=12,PAY=1800,START=-500,CUT=50,EAR=0.399;
+const LA=[START],LB=[START];for(let m=1;m<=M;m++){LA.push(START);LB.push(START+CUT*m);}
+function interest(LO){const r=Math.pow(1+EAR,1/365)-1;let tot=0;
+  for(let m=1;m<=M;m++){const H=LO[m-1]+PAY,L=LO[m];for(let d=0;d<30;d++){const b=H+(L-H)*(d+1)/30;if(b<0)tot+=-b*r;}}return tot;}
+const IA=interest(LA),IB=interest(LB),OUT=LB.findIndex(v=>v>=0);
+console.log('IA',IA,'IB',IB,'out',OUT,'B12',LB[M]);
+if(Math.round(IA)!==26||Math.round(IB)!==7||OUT!==10||LB[M]!==100||LA[M]!==-500||CUT*10!==500)throw new Error('numbers changed');
+const RISE=0.3;
+function curve(LO,k){k=clamp(k,0,M);let i=Math.floor(k);if(i>=M)return LO[M];const f=k-i,H=LO[i]+PAY;
+  if(f<RISE){const s=(1-Math.cos(Math.PI*f/RISE))/2;return LO[i]+(H-LO[i])*s;}
+  const s=(f-RISE)/(1-RISE);return H+(LO[i+1]-H)*(1-Math.pow(1-s,1.4));}
+const VF=[k=>curve(LA,k),k=>curve(LB,k)];
+
+const T0=4.6,T1=14.2,MT=(T1-T0)/M,END=15.8;
+const L=WIDE?{head:[58,124],hs:54,sub:192,subfs:28,
+   P:[{x0:150,x1:870,zero:700,sc:0.24,lab:250,my:858,col:'#ff6b7d',name:'SPENDS ALL £1,800',acc:'cap'},
+      {x0:1070,x1:1790,zero:700,sc:0.24,lab:250,my:858,col:'#3ddc84',name:'SPENDS £50 LESS',acc:'beanie'}],
+   lfs:28,vfs:30,vdy:38,mfs:18,cs:0.2,cart:[70,38],res:[[510,930],[1430,930]],rfs:30,r2fs:24,rdy:42,mid:[960,950],midfs:26,popfs:22,popdy:70,
+   intro:[960,915,40,28],
+   end:[[90,'SPEND £50 LESS A MONTH = OUT OF A £500 OVERDRAFT IN 10 MONTHS.']],es:40,
+   cta:{tx:860,ty:1018,ts:30,bx:1210,by:1019,bw:190,bh:56,bs:26},disc:1062,ds:15}
+ :{head:[250,335],hs:70,sub:425,subfs:34,
+   P:[{x0:150,x1:960,zero:870,sc:0.2,lab:495,my:1012,col:'#ff6b7d',name:'SPENDS ALL £1,800',acc:'cap'},
+      {x0:150,x1:960,zero:1430,sc:0.2,lab:1055,my:1572,col:'#3ddc84',name:'SPENDS £50 LESS',acc:'beanie'}],
+   lfs:32,vfs:36,vdy:44,mfs:22,cs:0.22,cart:[80,42],res:[[540,1625],[540,1675]],rfs:34,r2fs:28,rdy:0,mid:[540,1650],midfs:34,popfs:26,popdy:80,
+   intro:[540,1640,50,32],
+   end:[[250,'SPEND £50 LESS A MONTH'],[335,'= OUT IN 10 MONTHS.']],es:66,
+   cta:{tx:540,ty:1745,ts:36,bx:540,by:1810,bw:250,bh:70,bs:32},disc:1866,ds:19};
+
+const px=(P,k)=>P.x0+(P.x1-P.x0)*k/M;
+const py=(P,v)=>P.zero-v*P.sc;
+function prog(t){if(t<T0)return 0;return clamp((t-T0)/MT,0,M);}
+function bg(){g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(W/2,H*0.42,40,W/2,H*0.42,WIDE?950:900);sp.addColorStop(0,'rgba(255,210,63,.07)');sp.addColorStop(1,'rgba(255,210,63,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const x=rand(i)*W,y=rand(i+99)*H*0.95,tw=0.3+0.7*Math.abs(Math.sin(i));g.fillStyle=`rgba(255,255,255,${0.05+0.08*tw})`;g.fillRect(x,y,3,3);}}
+function track(P,f,a,draw){
+  const kmax=M*draw;
+  // overdraft zone
+  g.save();g.globalAlpha=a*0.16;g.fillStyle='#ff3b52';g.fillRect(P.x0-20,P.zero,P.x1-P.x0+30,600*P.sc);g.restore();
+  text('OVERDRAFT',P.x1+5,P.zero+560*P.sc,WIDE?16:20,'#ff6b7d',{weight:800,align:'right',alpha:a*0.7,spacing:2});
+  g.save();g.globalAlpha=a;g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=3;g.setLineDash([10,10]);g.beginPath();g.moveTo(P.x0-20,P.zero);g.lineTo(P.x1+10,P.zero);g.stroke();
+  g.beginPath();g.moveTo(P.x0-20,py(P,-500));g.lineTo(P.x1+10,py(P,-500));g.strokeStyle='rgba(255,107,125,.45)';g.stroke();g.setLineDash([]);g.restore();
+  text('£0',P.x0-30,P.zero,WIDE?20:24,'#8a90a3',{weight:800,align:'right',alpha:a});
+  text('-£500',P.x0-30,py(P,-500),WIDE?20:24,'#ff6b7d',{weight:800,align:'right',alpha:a});
+  const pts=[];for(let k=0;k<=kmax;k+=0.04){pts.push([px(P,k),py(P,f(k))]);}
+  pts.push([px(P,kmax),py(P,f(kmax))]);
+  if(pts.length>1){g.save();g.globalAlpha=a;g.lineCap='round';g.lineJoin='round';
+    for(const [w,c] of [[14,'#111'],[8,P.col],[3,'rgba(255,255,255,.5)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+    g.restore();}
+  for(const [m,s] of [[0,'M0'],[3,'M3'],[6,'M6'],[9,'M9'],[12,'M12']]){
+    text(s,px(P,m),P.my,L.mfs,'#6f7486',{weight:800,alpha:a*clamp((draw*M-m+1)/1)});}
+}
+function rider(P,f,t,i){
+  const k=prog(t),x=px(P,k),v=f(k),y=py(P,v);
+  const k2=Math.min(k+0.15,M),k1=Math.max(k2-0.15,0),ang=Math.atan2(py(P,f(k2))-py(P,f(k1)),px(P,k2)-px(P,k1)+0.001);
+  const [cw,ch]=L.cart;
+  let face=v<0?(i?'meh':'shock'):'happy';
+  if(t>=T1)face=i?'cool':'sad';
+  if(t<T0)face='meh';
+  const up=(i&&t>=T1)||(t>=T0&&t<T1&&v>900);
+  g.save();g.translate(x,y);g.rotate(clamp(ang,-0.9,0.9));
+  stick(0,-ch*0.2,{acc:P.acc,face,armL:up?2.6:0.5,armR:up?2.6:0.5,scale:L.cs,spread:0.05});
+  g.fillStyle=P.col;g.strokeStyle='#111';g.lineWidth=5;rr(-cw/2,-ch-6,cw,ch,10);g.fill();g.stroke();
+  g.fillStyle='rgba(0,0,0,.25)';rr(-cw/2+6,-ch+4,cw-12,8,4);g.fill();
+  for(const s of [-1,1]){g.fillStyle='#222';g.beginPath();g.arc(s*cw*0.3,-6,9,0,7);g.fill();g.fillStyle='#aaa';g.beginPath();g.arc(s*cw*0.3,-6,4,0,7);g.fill();}
+  g.restore();
+}
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const build=eOut(clamp((t-0.8)/2.8));
+  const k=prog(t),mon=Math.max(1,Math.min(M,Math.ceil(k)));
+  L.P.forEach((P,i)=>{const a=clamp((t-0.6-i*0.3)/0.4),f=VF[i],LO=i?LB:LA;
+    track(P,f,a,build);
+    text(P.name,P.x0-10,P.lab,L.lfs,P.col,{align:'left',stroke:7,sc:'#111',alpha:a,spacing:1});
+    const done=Math.min(M,Math.floor(k+0.001)),low=LO[done];
+    const vs=t<T0?'LOWEST POINT: -£500':(low<0?'LOWEST POINT: '+gbp(low):'LOWEST POINT: '+(low>0?'+':'')+gbp(low));
+    text(vs,P.x0-10,P.lab+L.vdy,L.vfs,low<0?'#ff8a96':'#fff',{align:'left',stroke:8,sc:'#111',alpha:a});
+    if(a>0){g.save();g.globalAlpha=a;rider(P,f,t,i);g.restore();}
+  });
+  const PA=L.P[0],PB=L.P[1];
+  if(t>1.6&&t<T0){const out=1-clamp((t-T0+0.5)/0.4),[bx,by,dy,fs]=L.intro;
+    [['PAID £1,800. £500 OVERDRAWN BEFORE EVERY PAYDAY.','#ff8a96'],['SPEND IT ALL AGAIN','#fff'],['OR SPEND £50 LESS EACH MONTH','#3ddc84']].forEach(([n,c],j)=>text(n,bx,by+j*dy,fs*(j?1:(WIDE?1:0.82)),c,{stroke:7,sc:'#111',alpha:clamp((t-1.8-j*0.55)/0.3)*out}));
+  }
+  // events
+  const lo=WIDE?[260,800]:[260,880],lob=WIDE?[1180,1720]:[260,880];
+  {const tt=T0+RISE*MT,age=(t-tt)/0.8;if(age>0&&age<1){pop('PAYDAY +£1,800',clamp(px(PA,1.9),lo[0],lo[1]),py(PA,650),age,'#ffd23f',L.popfs);
+    pop('PAYDAY +£1,800',clamp(px(PB,1.9),lob[0],lob[1]),py(PB,650),age,'#ffd23f',L.popfs);}}
+  for(let m=1;m<=M;m++){const tt=T0+(m-0.05)*MT,age=(t-tt)/0.8;
+    if(age>0&&age<1){
+      let sa=null,ca='#ff5a6e';
+      if([2,5,8].includes(m))sa='-£500 AGAIN';
+      else if(m===11)sa='STILL -£500';
+      if(sa)pop(sa,clamp(px(PA,m),lo[0],lo[1]),py(PA,LA[m])+L.popdy*0.2,age,ca,L.popfs);
+      let sb=null,cb='#3ddc84';
+      if([1,3,5,7].includes(m))sb=gbp(LB[m]);
+      else if(m===10){sb='£0: OUT!';cb='#ffd23f';}
+      if(sb)pop(sb,clamp(px(PB,m),lob[0],lob[1]),py(PB,LB[m])+L.popdy*0.2,age,cb,L.popfs);}}
+  if(t>=T0-0.3&&t<T1){const a=clamp((t-T0+0.3)/0.3)*(1-clamp((t-T1+0.3)/0.3));
+    text('MONTH '+mon+' OF '+M,L.mid[0],L.mid[1],L.midfs,'#cfd3e0',{weight:900,stroke:6,sc:'#111',alpha:a});}
+  if(t>=T1){const a=clamp((t-T1)/0.3),b=clamp((t-T1-0.4)/0.3);
+    if(WIDE){text('STILL -£500 AFTER 12 DIPS',L.res[0][0],L.res[0][1],L.rfs,'#ff6b7d',{stroke:8,sc:'#111',alpha:a});
+      text('About £26 interest this year',L.res[0][0],L.res[0][1]+L.rdy,L.r2fs,'#ff8a96',{weight:700,alpha:b});
+      text('OUT IN 10 MONTHS, +£100 BUFFER',L.res[1][0],L.res[1][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('About £7 interest this year',L.res[1][0],L.res[1][1]+L.rdy,L.r2fs,'#cfd3e0',{weight:700,alpha:b});}
+    else{text('STILL -£500  ·  OUT + £100 BUFFER',L.res[0][0],L.res[0][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('Interest this year: about £26 vs £7.',L.res[1][0],L.res[1][1],L.r2fs,'#cfd3e0',{weight:700,alpha:b});}}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('HOW TO GET OUT OF',W/2,L.head[0],L.hs*(WIDE?1:0.86),'#fff',{stroke:10,sc:'#111',alpha:hA*clamp(t/0.4)});
+    text('YOUR OVERDRAFT',W/2,L.head[1],L.hs*(WIDE?1:0.86),'#ff6b7d',{stroke:10,sc:'#111',alpha:hA*clamp((t-0.3)/0.4)});
+    const sub=t<T0?'Same pay. Same £500 payday dip.':t<T1?'Watch the bottom of each dip.':'£50 a month closed a £500 hole.';
+    const sa=t<T0?clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3)):t<T1?clamp((t-T0)/0.3)*(1-clamp((t-T1+0.3)/0.3)):clamp((t-T1)/0.3);
+    text(sub,W/2,L.sub,L.subfs,'#9aa0b2',{weight:700,alpha:hA*sa});
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,L.es,i===L.end.length-1?'#3ddc84':'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.3)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4,kk=clamp((t-END-2.4)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(-C.bw/2,-C.bh/2,C.bw,C.bh,C.bh/2);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by+1,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: £1,800 pay, 39.9% EAR charged daily on the overdrawn balance, 30-day months.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+28,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+
+window.render=render;render(0);
+</script></body></html>
