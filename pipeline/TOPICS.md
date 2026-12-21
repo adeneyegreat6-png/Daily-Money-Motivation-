@@ -41,3 +41,9 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 - [x] 2026-12-19 How to Get Out of Your Overdraft: The Monthly Payday Dip (£1,800 pay, £500 dip before every payday: spend it all = -£500 after 12 months, ~£26 interest; spend £50 less = out in 10 months, +£100 buffer by month 12, ~£7 interest; 39.9% EAR daily) (roller-coaster) — overdraft.html
 - [x] 2026-12-20 Car Finance vs Saving Up: The Real Cost of the Monthly Payment (£12,000 car, 9.9% APR HP over 48 months, no deposit: £301.35/mo, £14,465 total, £2,465 interest; saver puts the same £301.35 away, buys in cash at month 40, has £2,465 left by month 48) (dark minimal comparison) — carfinance.html
 (Added 2026-12-16 without keyword data: vidIQ had 2 credits left and keyword research costs 5. Check volumes with vidIQ when credits return.)
+(Added 2026-12-21 from vidIQ keyword research, seed "how to save money": frugal habits ~220k/mo +62.6%, how to budget ~793k/mo, frugal tips ~139k/mo, tips for saving money ~30k/mo, money saving hacks ~16k/mo.)
+- [x] 2026-12-21 Frugal Habits: Buy Cheap, Buy Twice (£40 boots replaced every winter vs £120 boots + £5 care a winter, 6 winters: £240 vs £150 = £90 saved; good pair cheaper from winter 4; £40 vs £25 per winter) (gym motivated-vs-disciplined) — boots.html
+- [ ] How to Budget: Zero-Based Budgeting, Give Every Pound a Job (boss machine)
+- [ ] Frugal Tips: The Unit Price Trick at the Supermarket (pipes & barrels)
+- [ ] Tips for Saving Money: Sell What You Don't Use (Declutter for Cash) (three-floor building)
+- [ ] Money Saving Hacks: Switch to a SIM-Only Phone Deal (roller-coaster)
