@@ -44,6 +44,6 @@ Mark a topic [x] with the date once it is posted. When all are done, research ne
 (Added 2026-12-21 from vidIQ keyword research, seed "how to save money": frugal habits ~220k/mo +62.6%, how to budget ~793k/mo, frugal tips ~139k/mo, tips for saving money ~30k/mo, money saving hacks ~16k/mo.)
 - [x] 2026-12-21 Frugal Habits: Buy Cheap, Buy Twice (£40 boots replaced every winter vs £120 boots + £5 care a winter, 6 winters: £240 vs £150 = £90 saved; good pair cheaper from winter 4; £40 vs £25 per winter) (gym motivated-vs-disciplined) — boots.html
 - [x] 2026-12-22 How to Budget: Zero-Based Budgeting, Give Every Pound a Job (£1,800 pay, £1,400 essentials (rent 750, bills 250, food 250, travel 150): spend the rest = £400/mo drifts, £4,800 a year, £0 saved; zero-based = £250 savings + £150 fun, £0 unassigned, £3,000 saved + £1,800 planned fun in 12 months) (boss machine) — zerobased.html
-- [ ] Frugal Tips: The Unit Price Trick at the Supermarket (pipes & barrels)
+- [x] 2026-12-23 Frugal Tips: The Unit Price Trick at the Supermarket (same 4 staples every week for 52 weeks: rice, pasta, cereal 1kg each + coffee 200g; grab what looks cheap £12.70/wk = £660.40 vs read the unit price £10.20/wk = £530.40, £130 saved, £2.50/week; twist: the "big value" cereal box was 35p/100g vs 30p/100g for two small boxes) (pipes & barrels) — unitprice.html
 - [ ] Tips for Saving Money: Sell What You Don't Use (Declutter for Cash) (three-floor building)
 - [ ] Money Saving Hacks: Switch to a SIM-Only Phone Deal (roller-coaster)
