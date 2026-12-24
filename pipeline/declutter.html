@@ -1,0 +1,136 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Tips for Saving Money: Sell What You Don't Use (Declutter for Cash)" — three-floor building =====
+// Same 12 unused things on every floor. One sold per month for 12 months.
+// Top floor: sells them and saves every pound -> £820 saved.
+// 1st floor: sells them but spends the cash on new stuff -> £0 saved, room fills up again.
+// Ground: keeps it all "just in case" -> £0 saved, and the stuff loses resale value (illustration: 20% in a year) -> worth £656.
+const ITEMS=[['old phone',110],['exercise bike',140],['games console',95],['pram',80],['jacket',45],['guitar',75],
+             ['books',30],['coffee machine',40],['camera',85],['clothes bundle',35],['lamp',20],['tablet',65]];
+const M=12,P=ITEMS.map(i=>i[1]),DEP=0.20;
+const cum=[0];for(let m=0;m<M;m++)cum.push(cum[m]+P[m]);
+const TOTAL=cum[M], WORTH=v=>TOTAL*(1-DEP*v/M);
+console.assert(ITEMS.length===12&&TOTAL===820&&Math.round(WORTH(12))===656&&cum[6]===545,'numbers');
+console.log('total',TOTAL,'worth after a year',WORTH(12),'half-year',cum[6]);
+
+const T_INTRO=[5.0,3.4,1.8], T0=7.0, T1=14.0, END=15.6, MT=(T1-T0)/M;
+const L=WIDE?{head:[58,124],hs:54,sub:192,subfs:28,top:300,fh:200,bx:330,bw:1260,roof:50,rfs:24,sc:0.34,figx:80,
+   lab:[34,22],desc:21,ix:720,tx:150,amt:54,asub:18,popfs:28,box:30,gap:6,jar:920,end:118,es:60,res:34,
+   cta:{tx:840,ty:1018,ts:30,b:[1105,990,190,56,28],bx:1200,by:1019,bs:26},disc:1062,ds:15}
+ :{head:[250,335],hs:72,sub:445,subfs:34,top:600,fh:290,bx:50,bw:980,roof:60,rfs:28,sc:0.5,figx:100,
+   lab:[40,28],desc:24,ix:430,tx:190,amt:62,asub:20,popfs:34,box:44,gap:8,jar:640,end:300,es:62,res:38,
+   cta:{tx:540,ty:1752,ts:38,b:[425,1800,230,68,34],bx:540,by:1835,bs:30},disc:1676,ds:19};
+const GREEN='#3ddc84',RED='#ff5a6e',YEL='#ffd23f',GREY='#8f95a6';
+const FL=[
+ {n:'SELLS IT, SAVES THE CASH',d:'one unused thing a month',col:GREEN,acc:'tie',plan:'sell → save'},
+ {n:'SELLS IT, SPENDS THE CASH',d:'sold money goes on new stuff',col:YEL,acc:'beanie',plan:'sell → spend'},
+ {n:'KEEPS IT "JUST IN CASE"',d:'nothing sold, nothing saved',col:RED,acc:'cap',plan:'keep it all'},
+];
+const BOXC=['#7a5cff','#ff8a3d','#2fbfd0','#e85d9a','#9ccc3d','#c79b5a'];
+function fit(s,size,maxW,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>maxW?size*maxW/w:size;}
+function jar(x,y,s,fill,a,col){if(a<=0)return;g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);
+  g.fillStyle='rgba(255,255,255,.08)';g.strokeStyle='#cfd3e0';g.lineWidth=5;rr(-38,-50,76,100,14);g.fill();g.stroke();
+  const h=92*clamp(fill);if(h>0.5){g.fillStyle=col;rr(-33,46-h,66,h,Math.min(10,h/2));g.fill();}g.fillStyle='#cfd3e0';rr(-30,-62,60,14,5);g.fill();g.restore();}
+function box(x,y,s,col,a,dust=0,isNew=false){if(a<=0)return;g.save();g.globalAlpha=a;
+  g.fillStyle=col;rr(x-s/2,y-s/2,s,s,s*0.14);g.fill();g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-s/2,y-s*0.08,s,s*0.16);
+  if(dust>0){g.fillStyle=`rgba(120,120,130,${0.55*dust})`;rr(x-s/2,y-s/2,s,s,s*0.14);g.fill();}
+  g.restore();if(isNew)text('NEW',x,y,s*0.32,'#fff',{alpha:a});}
+
+function render(t){
+  g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const {top,fh,bw,bx}=L, bot=top+3*fh;
+  const sp=g.createRadialGradient(W/2,top+fh*1.5,60,W/2,top+fh*1.5,WIDE?950:900);sp.addColorStop(0,'rgba(255,255,255,.06)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.fillStyle='#22252d';g.fillRect(0,bot,W,4);
+  const mF=clamp((t-T0)/(T1-T0))*M, running=t>=T0&&t<T1, ph=((t-T0)/MT)%1, mi=Math.min(M-1,Math.floor(mF));
+  const sold=t<T0?0:Math.min(M,Math.floor(mF+1e-9));          // items sold so far (whole months finished)
+  const vNow=t<T0?0:cum[sold];
+  const ap=clamp((t-0.3)/0.4);
+  g.save();g.globalAlpha=ap;g.fillStyle='#1a1c23';g.beginPath();g.moveTo(bx-18,top);g.lineTo(bx+bw/2,top-L.roof);g.lineTo(bx+bw+18,top);g.closePath();g.fill();g.restore();
+  text('SAME 12 UNUSED THINGS ON EVERY FLOOR',bx+bw/2,top-L.roof*0.38,L.rfs,'#cfd3e0',{spacing:3,alpha:ap});
+  for(let f=0;f<3;f++){
+    const D=FL[f],y=top+f*fh,fa=clamp((t-0.5-(2-f)*0.15)/0.4),ti=T_INTRO[f],rev=clamp((t-ti)/0.35);
+    const win=t>=T1&&f===0?0.5+0.5*Math.sin((t-T1)*6):0;
+    g.save();g.globalAlpha=fa;g.fillStyle=['#10131a','#0f1117','#0e0f14'][f];g.fillRect(bx,y,bw,fh);
+    if(win>0){g.fillStyle=`rgba(61,220,132,${0.07+0.05*win})`;g.fillRect(bx,y,bw,fh);}
+    g.strokeStyle=t>=T1&&f===0?GREEN:'#2a2d36';g.lineWidth=4;g.strokeRect(bx,y,bw,fh);g.fillStyle=rev>0?D.col:'#2a2d36';g.fillRect(bx,y,10,fh);g.restore();
+    const lx=bx+L.tx;
+    text(D.n,lx,y+L.lab[0],L.lab[1],D.col,{align:'left',spacing:2,alpha:fa*Math.max(0.3,rev)});
+    text(D.d,lx,y+L.lab[0]+L.lab[1]*1.25,L.desc,GREY,{align:'left',weight:700,alpha:fa*rev});
+    const fx=bx+L.figx,feet=y+fh-10;
+    let face='happy',armR=0.2;
+    if(f===2&&t>ti+1.4)face='meh';
+    if(f===2&&t>T0+3)face='sad';
+    if(f<2&&running&&ph<0.35)armR=1.2;
+    if(t>=T1)face=f===0?'cool':f===1?'meh':'sad';
+    g.save();g.globalAlpha=fa;stick(fx,feet,{acc:D.acc,face,armL:0.15,armR,look:1,scale:L.sc,bob:Math.sin(t*4+f)*2});g.restore();
+    // pile of 12 boxes (6 x 2)
+    const ix=bx+L.ix, iy=y+fh*0.68, s=L.box, st=s+L.gap, ea=clamp((t-ti-0.2)/0.3);
+    for(let k=0;k<M;k++){
+      const c=k%6,r=Math.floor(k/6),x=ix+(c-2.5)*st,yy=iy+(r-0.5)*st;
+      const goneAt=T0+(k+1)*MT, out=clamp((t-goneAt+0.25)/0.25);
+      if(f===2){box(x,yy,s,BOXC[k%6],ea,clamp((t-T0)/(T1-T0)));continue;}
+      if(out<1)box(x,yy-out*20,s*(1-0.3*out),BOXC[k%6],ea*(1-out));
+      if(f===1){const inn=clamp((t-goneAt-0.15)/0.3);if(inn>0)box(x,yy,s*(0.7+0.3*back(inn)),'#596075',ea*inn,0,true);}
+    }
+    if(f===2){
+      const ba=clamp((t-ti-0.2)/0.3)*(1-clamp((t-ti-1.6)/0.3));
+      if(ba>0)bubble('I might need it one day!',ix+(WIDE?60:60),iy-(WIDE?78:110),ba);
+    } else if(running){
+      // month's sale pop over the pile
+      const nm=ITEMS[mi][0]+' +'+gbp(P[mi]);
+      pop(nm,ix,iy-st*1.0,ph*1.3,f===0?GREEN:YEL,L.popfs*(WIDE?0.8:0.85));
+    }
+    if(f===0){ // savings jar
+      const jx=bx+L.jar, v=t<T0?0:cum[0]+ (sold>=M?TOTAL:cum[sold]);
+      jar(jx,iy,WIDE?0.62:0.8,v/TOTAL,ea,GREEN);
+      if(running){const p=(ph*2)%1;coin(jx,iy-(WIDE?50:66)+p*(WIDE?30:40),WIDE?7:9,p*6);}
+    }
+    if(f===1&&running&&ph>0.45){ // cash leaves to a shopping bag
+      const p=clamp((ph-0.45)/0.5),jx=bx+L.jar;
+      coin(ix+st*3.2+p*(jx-ix-st*3.2),iy-st*0.6-Math.sin(p*Math.PI)*30,WIDE?7:9,p*8);
+    }
+    if(f===1){const jx=bx+L.jar,a=ea;g.save();g.globalAlpha=a;g.fillStyle='#e8394f';const bs=WIDE?36:46;rr(jx-bs/2,iy-bs/2+6,bs,bs,6);g.fill();
+      g.strokeStyle='#e8394f';g.lineWidth=5;g.beginPath();g.arc(jx,iy-bs/2+6,bs*0.28,Math.PI,0);g.stroke();g.restore();
+      text('SHOP',jx,iy+8,bs*0.3,'#fff',{alpha:a});}
+    // right-hand counter
+    const ax=bx+bw-30, ay=y+fh*0.5;
+    if(t<T0-0.2){const a=rev*(1-clamp((t-T0+0.5)/0.3));
+      text(D.plan,ax,ay,L.amt*0.75,D.col,{align:'right',alpha:a});
+      text('12 things, '+gbp(TOTAL)+' resale',ax,ay+L.amt*0.82,L.asub,GREY,{align:'right',weight:700,alpha:a});
+    } else {
+      const a=clamp((t-T0+0.2)/0.3);
+      const saved=f===0?vNow:0;
+      text(gbp(saved),ax,ay-(WIDE?8:10),L.amt*1.05,saved>0?D.col:(f===2?'#5d6272':D.col),{align:'right',alpha:a});
+      text('SAVED',ax,ay+L.amt*0.62,L.asub,GREY,{align:'right',weight:800,spacing:2,alpha:a});
+      const sub=f===0?'items sold: '+sold+'/12':f===1?'sold '+gbp(vNow)+', spent '+gbp(vNow):'stuff now worth '+gbp(WORTH(mF));
+      text(sub,ax,ay+L.amt*1.15,L.asub*1.05,f===2?RED:'#cfd3e0',{align:'right',weight:800,alpha:a});
+    }
+  }
+  if(t>=T1){const a=clamp((t-T1-0.2)/0.4),sc=0.85+0.15*back(a),s='SAME CLUTTER: £820 SAVED vs £0 vs £0';
+    text(s,W/2,L.sub,fit(s,L.res,W-80)*sc,GREEN,{alpha:a,stroke:6});}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('TIPS FOR SAVING MONEY',W/2,L.head[0],fit('TIPS FOR SAVING MONEY',L.hs,W-80),'#fff',{alpha:hA*clamp(t/0.4)});
+    text("SELL WHAT YOU DON'T USE",W/2,L.head[1],fit("SELL WHAT YOU DON'T USE",L.hs,W-80),YEL,{alpha:hA*clamp((t-0.3)/0.4)});
+    const sa=hA*clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.6)/0.3)),s1='Same clutter, three choices. Who ends up with cash?';
+    if(sa>0)text(s1,W/2,L.sub,fit(s1,L.subfs,W-80,700),'#9aa0b2',{weight:700,alpha:sa});
+    if(t>=T0-0.3&&t<T1){const mm=Math.max(1,Math.min(M,Math.ceil(mF)));const a=hA*clamp((t-T0+0.3)/0.3);
+      text('MONTH',W/2-14,L.sub,WIDE?26:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(mm)+(mm===12?' (1 YEAR)':''),W/2+6,L.sub,WIDE?44:56,YEL,{align:'left',alpha:a});}
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    text("DON'T USE IT? SELL IT. SAVE IT.",W/2,L.end,fit("DON'T USE IT? SELL IT. SAVE IT.",L.es,W-80),GREEN,{alpha:a});
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const at=2.4,pressed=t>END+at,k=clamp((t-END-at)/0.15),sq=1-0.08*Math.sin(Math.PI*k),[bx0,by0,bw0,bh0,br]=C.b;
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':YEL;rr(-bw0/2,-bh0/2,bw0,bh0,br);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: example resale prices, one item sold a month, 20% value loss a year assumed.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,fit(d1,L.ds,W-60,500),'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
