@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Money Saving Hacks: Switch to a SIM-Only Phone Deal" — roller-coaster style =====
+// Both riders' phone contracts have ended and the phone is already paid off. Each month both set aside the same £45.
+// Rider A stays on the old £45/month contract: the bill takes all £45, so the pot stays at £0. £540 a year.
+// Rider B switches to a £10/month SIM-only deal: the bill takes £10, £35 stays. £120 a year, £420 kept; £840 over 2 years.
+const M=12,BUD=45,BILL_A=45,BILL_B=10;
+const LA=[0],LB=[0];for(let m=1;m<=M;m++){LA.push(LA[m-1]+BUD-BILL_A);LB.push(LB[m-1]+BUD-BILL_B);}
+const PAID_A=BILL_A*M,PAID_B=BILL_B*M,SAVED=LB[M]-LA[M],TWO=SAVED*2,WK=SAVED/52;
+console.log('A',LA[M],'B',LB[M],'paidA',PAID_A,'paidB',PAID_B,'saved',SAVED,'2y',TWO,'wk',WK.toFixed(2));
+if(LA[M]!==0||LB[M]!==420||PAID_A!==540||PAID_B!==120||PAID_A-PAID_B!==SAVED||TWO!==840||LB[6]!==210||LB[3]!==105||LB[9]!==315)throw new Error('numbers changed');
+const RISE=0.3;
+function curve(LO,k){k=clamp(k,0,M);let i=Math.floor(k);if(i>=M)return LO[M];const f=k-i,Hh=LO[i]+BUD;
+  if(f<RISE){const s=(1-Math.cos(Math.PI*f/RISE))/2;return LO[i]+(Hh-LO[i])*s;}
+  const s=(f-RISE)/(1-RISE);return Hh+(LO[i+1]-Hh)*(1-Math.pow(1-s,1.4));}
+const VF=[k=>curve(LA,k),k=>curve(LB,k)];
+
+const T0=4.6,T1=14.2,MT=(T1-T0)/M,END=15.8;
+const L=WIDE?{head:[58,124],hs:54,sub:192,subfs:28,
+   P:[{x0:150,x1:870,zero:800,sc:0.72,lab:262,my:842,col:'#ff6b7d',name:'KEEPS PAYING £45',acc:'cap'},
+      {x0:1070,x1:1790,zero:800,sc:0.72,lab:262,my:842,col:'#3ddc84',name:'SWITCHES TO £10 SIM-ONLY',acc:'beanie'}],
+   lfs:28,vfs:30,vdy:38,mfs:18,cs:0.2,cart:[70,38],res:[[510,912],[1430,912]],rfs:30,r2fs:24,rdy:42,mid:[960,925],midfs:26,popfs:22,popdy:70,
+   intro:[960,895,40,28],
+   end:[[90,'OUT OF CONTRACT? GO SIM-ONLY = £420 KEPT A YEAR.']],es:40,
+   cta:{tx:860,ty:1018,ts:30,bx:1210,by:1019,bw:190,bh:56,bs:26},disc:1062,ds:15}
+ :{head:[250,335],hs:70,sub:425,subfs:34,
+   P:[{x0:150,x1:960,zero:905,sc:0.72,lab:505,my:950,col:'#ff6b7d',name:'KEEPS PAYING £45',acc:'cap'},
+      {x0:150,x1:960,zero:1470,sc:0.72,lab:1070,my:1515,col:'#3ddc84',name:'SWITCHES TO £10 SIM-ONLY',acc:'beanie'}],
+   lfs:32,vfs:36,vdy:44,mfs:22,cs:0.22,cart:[80,42],res:[[540,1600],[540,1655]],rfs:34,r2fs:28,rdy:0,mid:[540,1620],midfs:34,popfs:26,popdy:80,
+   intro:[540,1595,50,32],
+   end:[[250,'OUT OF CONTRACT?'],[335,'GO SIM-ONLY = £420 A YEAR.']],es:62,
+   cta:{tx:540,ty:1745,ts:36,bx:540,by:1810,bw:250,bh:70,bs:32},disc:1866,ds:19};
+
+const px=(P,k)=>P.x0+(P.x1-P.x0)*k/M;
+const py=(P,v)=>P.zero-v*P.sc;
+function prog(t){if(t<T0)return 0;return clamp((t-T0)/MT,0,M);}
+function bg(){g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(W/2,H*0.42,40,W/2,H*0.42,WIDE?950:900);sp.addColorStop(0,'rgba(61,220,132,.06)');sp.addColorStop(1,'rgba(61,220,132,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){const x=rand(i)*W,y=rand(i+99)*H*0.95,tw=0.3+0.7*Math.abs(Math.sin(i));g.fillStyle=`rgba(255,255,255,${0.05+0.08*tw})`;g.fillRect(x,y,3,3);}}
+function phone(x,y,s,a,col){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);
+  g.fillStyle='#111';rr(-22,-40,44,80,9);g.fill();g.fillStyle=col;rr(-17,-33,34,62,5);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(0,35,3,0,7);g.fill();g.restore();}
+function track(P,f,a,draw){
+  const kmax=M*draw;
+  g.save();g.globalAlpha=a;g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=3;g.setLineDash([10,10]);g.beginPath();g.moveTo(P.x0-20,P.zero);g.lineTo(P.x1+10,P.zero);g.stroke();
+  g.beginPath();g.moveTo(P.x0-20,py(P,420));g.lineTo(P.x1+10,py(P,420));g.strokeStyle='rgba(61,220,132,.35)';g.stroke();g.setLineDash([]);g.restore();
+  text('£0',P.x0-30,P.zero,WIDE?20:24,'#8a90a3',{weight:800,align:'right',alpha:a});
+  text('£420',P.x0-30,py(P,420),WIDE?20:24,'#3ddc84',{weight:800,align:'right',alpha:a*0.8});
+  const pts=[];for(let k=0;k<=kmax;k+=0.04){pts.push([px(P,k),py(P,f(k))]);}
+  pts.push([px(P,kmax),py(P,f(kmax))]);
+  if(pts.length>1){g.save();g.globalAlpha=a;g.lineCap='round';g.lineJoin='round';
+    for(const [w,c] of [[14,'#111'],[8,P.col],[3,'rgba(255,255,255,.5)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();}
+    g.restore();}
+  for(const [m,s] of [[0,'M0'],[3,'M3'],[6,'M6'],[9,'M9'],[12,'M12']]){
+    text(s,px(P,m),P.my,L.mfs,'#6f7486',{weight:800,alpha:a*clamp((draw*M-m+1)/1)});}
+}
+function rider(P,f,t,i){
+  const k=prog(t),x=px(P,k),v=f(k),y=py(P,v);
+  const k2=Math.min(k+0.15,M),k1=Math.max(k2-0.15,0),ang=Math.atan2(py(P,f(k2))-py(P,f(k1)),px(P,k2)-px(P,k1)+0.001);
+  const [cw,ch]=L.cart;
+  let face=i?'happy':'meh';
+  if(t>=T1)face=i?'cool':'sad';
+  if(t<T0)face='meh';
+  const up=i&&(t>=T1||(t>=T0&&v>250));
+  g.save();g.translate(x,y);g.rotate(clamp(ang,-0.9,0.9));
+  stick(0,-ch*0.2,{acc:P.acc,face,armL:up?2.6:0.5,armR:up?2.6:0.5,scale:L.cs,spread:0.05});
+  g.fillStyle=P.col;g.strokeStyle='#111';g.lineWidth=5;rr(-cw/2,-ch-6,cw,ch,10);g.fill();g.stroke();
+  g.fillStyle='rgba(0,0,0,.25)';rr(-cw/2+6,-ch+4,cw-12,8,4);g.fill();
+  for(const s of [-1,1]){g.fillStyle='#222';g.beginPath();g.arc(s*cw*0.3,-6,9,0,7);g.fill();g.fillStyle='#aaa';g.beginPath();g.arc(s*cw*0.3,-6,4,0,7);g.fill();}
+  g.restore();
+}
+function render(t){
+  g.clearRect(0,0,W,H);bg();
+  const build=eOut(clamp((t-0.8)/2.8));
+  const k=prog(t),mon=Math.max(1,Math.min(M,Math.ceil(k)));
+  L.P.forEach((P,i)=>{const a=clamp((t-0.6-i*0.3)/0.4),f=VF[i],LO=i?LB:LA;
+    track(P,f,a,build);
+    text(P.name,P.x0-10,P.lab,L.lfs,P.col,{align:'left',stroke:7,sc:'#111',alpha:a,spacing:1});
+    phone(P.x0+(WIDE?470:570),P.lab+18,WIDE?0.55:0.65,a,P.col);
+    const done=Math.min(M,Math.floor(k+0.001)),kept=LO[done];
+    const vs=t<T0?'KEPT SO FAR: £0':'KEPT SO FAR: '+gbp(kept);
+    text(vs,P.x0-10,P.lab+L.vdy,L.vfs,kept>0?'#fff':'#ff8a96',{align:'left',stroke:8,sc:'#111',alpha:a});
+    if(a>0){g.save();g.globalAlpha=a;rider(P,f,t,i);g.restore();}
+  });
+  const PA=L.P[0],PB=L.P[1];
+  if(t>1.6&&t<T0){const out=1-clamp((t-T0+0.5)/0.4),[bx,by,dy,fs]=L.intro;
+    [['CONTRACT OVER. PHONE ALREADY PAID OFF.','#cfd3e0'],['KEEP PAYING £45 A MONTH','#ff8a96'],['OR SWITCH TO A £10 SIM-ONLY DEAL','#3ddc84']].forEach(([n,c],j)=>text(n,bx,by+j*dy,fs*(j?1:(WIDE?1:0.86)),c,{stroke:7,sc:'#111',alpha:clamp((t-1.8-j*0.55)/0.3)*out}));
+  }
+  // events
+  const lo=WIDE?[260,800]:[260,880],lob=WIDE?[1180,1720]:[260,880];
+  {const tt=T0+RISE*MT,age=(t-tt)/0.8;if(age>0&&age<1){pop('+£45 SET ASIDE',clamp(px(PA,1.6),lo[0],lo[1]),py(PA,45)-L.popdy*0.6,age,'#ffd23f',L.popfs);
+    pop('+£45 SET ASIDE',clamp(px(PB,1.6),lob[0],lob[1]),py(PB,45)-L.popdy*0.6,age,'#ffd23f',L.popfs);}}
+  for(let m=1;m<=M;m++){const tt=T0+(m-0.05)*MT,age=(t-tt)/0.8;
+    if(age>0&&age<1){
+      let sa=null;
+      if(m===1)sa='BILL -£45';else if([4,7].includes(m))sa='-£45 AGAIN';else if(m===10)sa='STILL £0 KEPT';
+      if(sa)pop(sa,clamp(px(PA,m),lo[0],lo[1]),py(PA,LA[m])-L.popdy*0.5,age,'#ff5a6e',L.popfs);
+      let sb=null,cb='#3ddc84';
+      if(m===1)sb='BILL -£10, KEEP £35';else if([3,6,9].includes(m))sb='+'+gbp(LB[m]);else if(m===12){sb='£420!';cb='#ffd23f';}
+      if(sb)pop(sb,clamp(px(PB,m),lob[0],lob[1]),py(PB,LB[m])-L.popdy*0.6,age,cb,L.popfs);}}
+  if(t>=T0-0.3&&t<T1){const a=clamp((t-T0+0.3)/0.3)*(1-clamp((t-T1+0.3)/0.3));
+    text('MONTH '+mon+' OF '+M,L.mid[0],L.mid[1],L.midfs,'#cfd3e0',{weight:900,stroke:6,sc:'#111',alpha:a});}
+  if(t>=T1){const a=clamp((t-T1)/0.3),b=clamp((t-T1-0.4)/0.3);
+    if(WIDE){text('£540 A YEAR, £0 KEPT',L.res[0][0],L.res[0][1],L.rfs,'#ff6b7d',{stroke:8,sc:'#111',alpha:a});
+      text('Same phone, already paid off',L.res[0][0],L.res[0][1]+L.rdy,L.r2fs,'#ff8a96',{weight:700,alpha:b});
+      text('£120 A YEAR, £420 KEPT',L.res[1][0],L.res[1][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('£840 over two years',L.res[1][0],L.res[1][1]+L.rdy,L.r2fs,'#cfd3e0',{weight:700,alpha:b});}
+    else{text('£540 vs £120 A YEAR = £420 KEPT',L.res[0][0],L.res[0][1],L.rfs,'#3ddc84',{stroke:8,sc:'#111',alpha:a});
+      text('Same phone. £840 over two years.',L.res[1][0],L.res[1][1],L.r2fs,'#cfd3e0',{weight:700,alpha:b});}}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('MONEY SAVING HACKS:',W/2,L.head[0],L.hs*(WIDE?1:0.86),'#fff',{stroke:10,sc:'#111',alpha:hA*clamp(t/0.4)});
+    text('SWITCH TO SIM-ONLY',W/2,L.head[1],L.hs*(WIDE?1:0.86),'#3ddc84',{stroke:10,sc:'#111',alpha:hA*clamp((t-0.3)/0.4)});
+    const sub=t<T0?'Phone paid off. Still paying for it?':t<T1?'Same £45 set aside every month.':'Same phone. £35 a month difference.';
+    const sa=t<T0?clamp((t-1.0)/0.4)*(1-clamp((t-T0+0.3)/0.3)):t<T1?clamp((t-T0)/0.3)*(1-clamp((t-T1+0.3)/0.3)):clamp((t-T1)/0.3);
+    text(sub,W/2,L.sub,L.subfs,'#9aa0b2',{weight:700,alpha:hA*sa});
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    L.end.forEach(([y,s],i)=>text(s,W/2,y,L.es,i===L.end.length-1?'#3ddc84':'#fff',{stroke:10,sc:'#111',alpha:clamp((t-END-0.2-i*0.3)/0.4)}));
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4,kk=clamp((t-END-2.4)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(-C.bw/2,-C.bh/2,C.bw,C.bh,C.bh/2);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by+1,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: phone already paid off, £45/month contract vs £10/month SIM-only. Prices vary.',d2='Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+28,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+
+window.render=render;render(0);
+</script></body></html>
