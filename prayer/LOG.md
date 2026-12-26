@@ -11,3 +11,4 @@
 # 2026-12-24 night: NOT made - ElevenLabs out of credits and vidIQ had credits for only one prayer
 2026-12-25 | afternoon | Afternoon Prayer: A Christmas Day Prayer for Your Home | work, family safety on Christmas Day, thanks for the gift of Jesus/slowing down, those working today (nurses, carers, drivers, cooks), blessing the shared table/kind laughter/patience with old tensions, those alone or with an empty chair, giving more than receiving, peace at home and travellers arriving safely | Isaiah 9:6 (voice: vidIQ Brian, ElevenLabs out of credits; one file split by hand at sentence pauses)
 # 2026-12-25 night: NOT made - ElevenLabs out of credits and vidIQ had credits (14) for only one prayer
+# 2026-12-26 afternoon + night: NOT made - ElevenLabs out of credits (1 of 10000 characters left, resets ~2027-01-05) and vidIQ has 6 credits (one prayer needs 14)
