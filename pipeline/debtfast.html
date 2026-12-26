@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "How to Pay Off Debt Fast: The Extra £50 a Month" — dark minimal comparison =====
+// Same £3,000 card debt at 21.9% APR (annual effective, monthly rate (1.219)^(1/12)-1 = 1.664%), interest added monthly, no new spending.
+// LEFT: pays £100 a month -> 42 months (3 yrs 6 mths), £1,190 interest, £4,190 paid.
+// RIGHT: pays £150 a month (+£50 = about £12.50 a week) -> 25 months (2 yrs 1 mth), £678 interest, £3,678 paid.
+//        Saves £512 interest and is debt-free 17 months sooner; then keeps paying £150 into savings: 17 x £150 = £2,550 by month 42.
+const B0=3000,APR=0.219,r=Math.pow(1+APR,1/12)-1,PAYS=[100,150];
+function sim(P){const bal=[B0];let b=B0,ints=0,tot=0;while(b>0.005){const i=b*r;ints+=i;b+=i;const p=Math.min(P,b);b-=p;tot+=p;bal.push(Math.max(0,b));}return {bal,months:bal.length-1,ints,tot};}
+const SL=sim(PAYS[0]),SR=sim(PAYS[1]),N=SL.months,DIFF=SL.ints-SR.ints,SOON=SL.months-SR.months,SAVED=PAYS[1]*(N-SR.months);
+console.log(SL.months,SL.ints,SL.tot,SR.months,SR.ints,SR.tot,DIFF,SOON,SAVED);
+if(N!==42||SR.months!==25||Math.round(SL.ints)!==1190||Math.round(SR.ints)!==678||Math.round(SL.tot)!==4190||Math.round(SR.tot)!==3678||Math.round(DIFF)!==512||SOON!==17||SAVED!==2550)throw new Error('numbers changed');
+const UNIT=250,TR=[1.4,2.5,3.6],TTOT=4.8,T0=6.0,T1=14.4,MS=(T1-T0)/N,TF=T0+SR.months*MS,END=15.8; // TF=11.0
+function fit(s,size,maxW,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>maxW?size*maxW/w:size;}
+const L=WIDE?{FLOOR:800,COLX:[560,1360],BH:15,sc:0.72,cardS:0.8,cardDx:-150,stDx:130,head:[80,155],hs:62,sub:228,subfs:28,rows:[270,320,370,424],cfs:21,colw:600,
+  lab:[70,122,156],fs:[60,24,20],cta:{tx:860,ty:1018,ts:30,bx:1210,by:1019,bw:190,bh:56,bs:26},
+  disc:1062,ds:15,end:110,es:66,line:[200,1520],popfs:28,popY:250}
+ :{FLOOR:1320,COLX:[300,800],BH:24,sc:1.1,cardS:1.15,cardDx:-150,stDx:150,head:[250,335],hs:70,sub:440,subfs:32,rows:[520,582,644,712],cfs:22,colw:480,
+  lab:[82,142,180],fs:[66,26,21],cta:{tx:540,ty:1745,ts:36,bx:540,by:1820,bw:250,bh:70,bs:32},
+  disc:1600,ds:20,end:300,es:76,line:[40,1000],popfs:36,popY:420};
+const {FLOOR,COLX,BH}=L,YEL='#ffd23f',RED='#ff4d63',GRN='#3ddc84',BLUE='#4da3ff';
+function bundle(x,y,w,col,band){g.fillStyle=col;rr(x-w/2,y-BH+1,w,BH-2,3);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x-w/2+4,y-BH+3,w-8,2);g.fillStyle=band;g.fillRect(x-7,y-BH+1,14,BH-2);}
+function stack(x,val,col,band,glow){
+  const n=val/UNIT,full=Math.floor(n+1e-6);
+  if(glow&&n>0){const gr=g.createRadialGradient(x,FLOOR-n*BH/2,10,x,FLOOR-n*BH/2,140+n*6);gr.addColorStop(0,glow);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-300,FLOOR-n*BH-300,600,n*BH+300);}
+  for(let i=0;i<full;i++)bundle(x+(rand(i)-0.5)*4,FLOOR-i*BH,100,col,band);
+  const f=n-full;if(f>0.05){g.save();g.globalAlpha=f;bundle(x,FLOOR-full*BH,100,col,band);g.restore();}
+}
+// a credit card standing on the floor; cut=0..1 snaps it in half when the debt is cleared
+function card(x,s,col,cut,a=1){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(x,FLOOR);g.scale(s,s);const O='#16171b';
+  const half=(dx,rot,clipL)=>{g.save();g.translate(dx,-60);g.rotate(rot);g.beginPath();g.rect(clipL?-80:0,-55,80,110);g.clip();
+    g.fillStyle=col;g.strokeStyle=O;g.lineWidth=6;rr(-75,-50,150,100,12);g.fill();g.stroke();
+    g.fillStyle='#1b1d22';g.fillRect(-75,-30,150,18);g.fillStyle='#e8c35a';rr(-58,0,30,22,4);g.fill();
+    g.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<4;k++)rr(-58+k*30,32,22,6,3),g.fill();g.restore();};
+  const c=eOut(clamp(cut));half(-c*26,-c*0.35,true);half(c*26,c*0.35,false);g.restore();}
+function chip(s,x,y,a,col,fill){if(a<=0)return;const fs=fit(s,L.cfs,L.colw-40,800);g.save();g.globalAlpha=a;g.font=`800 ${fs}px Inter`;const w=g.measureText(s).width+36,h=L.cfs*1.85;
+  const sc=0.85+0.15*back(clamp(a*1.3));g.translate(x,y);g.scale(sc,sc);
+  g.fillStyle=fill||'#14161b';g.strokeStyle=col;g.lineWidth=2.5;rr(-w/2,-h/2,w,h,h/2);g.fill();g.stroke();g.restore();
+  text(s,x,y+1,fs*sc,fill?'#111':col,{weight:800,alpha:a});}
+const months=t=>N*clamp((t-T0)/(T1-T0));
+// smooth balance between month points
+function balAt(S,m){const n=S.bal.length-1;if(m>=n)return 0;const i=Math.floor(m),f=m-i;return S.bal[i]*(1-f)+S.bal[Math.min(n,i+1)]*f;}
+function render(t){
+  g.fillStyle='#060709';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(W/2,FLOOR-240,50,W/2,FLOOR-240,WIDE?900:800);sp.addColorStop(0,'rgba(255,255,255,.07)');sp.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.fillStyle='#1c1e24';g.fillRect(L.line[0],FLOOR,L.line[1],3);
+  const intro=clamp((t-0.6)/0.4),run=t>=T0,m=months(t),mi=Math.floor(m+1e-6),done=t>=T1,chipOut=1-clamp((t-T0+0.3)/0.3);
+  const yearPop=(x,y,S,col)=>{for(let k=1;k<=3;k++){if(12*k>=S.months)continue;const tk=T0+12*k*MS;pop('YEAR '+k+': '+gbp(S.bal[12*k])+' LEFT',x,y,(t-tk)/0.9,col,L.popfs*0.8);}};
+  // ---- LEFT: £100 a month ----
+  {const x=COLX[0],sx=x+L.stDx,bal=run?balAt(SL,m):B0;
+    card(x+L.cardDx,L.cardS,BLUE,done?clamp((t-T1)/0.35):0,intro);
+    stack(sx,bal,'#8e3a49','#e6a3b0',bal>0?'rgba(255,77,99,.2)':null);
+    let face='meh';if(t>TR[1]+0.4)face='happy';if(run&&m>SR.months)face='shock';if(done)face='sad';
+    stick(x,FLOOR,{acc:'cap',face,armL:0.15,armR:0.25,look:1,scale:L.sc,bob:Math.sin(t*5)*2});
+    const rows=['£3,000 ON A CREDIT CARD','21.9% APR · NO NEW SPENDING','PAYS £100 A MONTH'];
+    rows.forEach((s,i)=>chip(s,x,L.rows[i],clamp((t-TR[i])/0.35)*chipOut,'#ff7a90'));
+    chip('= '+SL.months+' MONTHS TO CLEAR',x,L.rows[3],clamp((t-TTOT)/0.35)*chipOut,YEL,YEL);
+    if(run&&!done)yearPop(x,FLOOR-L.popY*(WIDE?1.25:1.1),SL,'#ff8fa0');
+    if(done){const a=clamp((t-T1)/0.35);chip('CLEAR AT 42 · '+gbp(SL.ints)+' INTEREST',x,FLOOR-(WIDE?330:540),a,RED,RED);}
+    text(gbp(run?SL.bal[Math.min(mi,N)]:B0),x,FLOOR+L.lab[0],L.fs[0],RED,{alpha:intro});
+    text('STILL OWED',x,FLOOR+L.lab[1],L.fs[1],RED,{spacing:3,alpha:intro});
+    text(done?'Clear at month 42':'£100 a month',x,FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});
+  }
+  // ---- RIGHT: £150 a month ----
+  {const x=COLX[1],sx=x+L.stDx,free=t>=TF,owed=run?balAt(SR,m):B0,saved=free?PAYS[1]*Math.max(0,m-SR.months):0;
+    card(x+L.cardDx,L.cardS,BLUE,free?clamp((t-TF)/0.35):0,intro);
+    stack(sx,owed,'#8e3a49','#e6a3b0',owed>0?'rgba(255,77,99,.2)':null);
+    if(free)stack(sx,saved,'#2fae63','#c8f5d8','rgba(61,220,132,.26)');
+    let face='meh',armR=0.2;if(t>TR[1]+0.4)face='happy';if(free){face='happy';armR=t<TF+1?1.3:0.2;}if(done)face='cool';
+    stick(x,FLOOR,{acc:'beanie',face,armL:0.15,armR,look:-1,scale:L.sc,bob:Math.sin(t*4+1)*2});
+    const rows=['SAME £3,000 DEBT','SAME 21.9% APR','PAYS £150 A MONTH (+£50)'];
+    rows.forEach((s,i)=>chip(s,x,L.rows[i],clamp((t-TR[i])/0.35)*chipOut,GRN));
+    chip('= '+SR.months+' MONTHS TO CLEAR',x,L.rows[3],clamp((t-TTOT)/0.35)*chipOut,GRN,GRN);
+    if(run&&!free)yearPop(x,FLOOR-L.popY*(WIDE?1.25:1.1),SR,'#7ff0ae');
+    pop('DEBT-FREE! MONTH 25',x,FLOOR-(WIDE?330:560),(t-TF)/1.2,YEL,L.popfs);
+    if(done){const a=clamp((t-T1)/0.35);chip('CLEAR AT 25 + '+gbp(SAVED)+' SAVED',x,FLOOR-(WIDE?330:540),a,GRN,GRN);}
+    const big=free?gbp(PAYS[1]*Math.max(0,Math.min(mi,N)-SR.months)):gbp(run?SR.bal[Math.min(mi,SR.months)]:B0);
+    text(big,x,FLOOR+L.lab[0],L.fs[0],free?GRN:RED,{alpha:intro});
+    text(free?'SAVED':'STILL OWED',x,FLOOR+L.lab[1],L.fs[1],free?GRN:RED,{spacing:3,alpha:intro});
+    text(free?'Now saves the £150 instead':'£100 + £50 a month',x,FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});
+  }
+  // ---- header ----
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('HOW TO PAY OFF',W/2,L.head[0],L.hs,'#fff',{alpha:hA*clamp(t/0.4)});
+    text('DEBT FAST',W/2,L.head[1],L.hs*(WIDE?1:0.95),YEL,{alpha:hA*clamp((t-0.3)/0.4)});
+    if(!run){const s=t<TTOT?'Same £3,000 debt. Who is free first?':'Just £50 more a month. About £12.50 a week.';
+      const a=t<TTOT?clamp((t-0.9)/0.4)*(1-clamp((t-TTOT+0.3)/0.3)):clamp((t-TTOT)/0.3)*(1-clamp((t-T0+0.3)/0.3));
+      text(s,W/2,L.sub,fit(s,L.subfs,W-80,700),'#9aa0b2',{weight:700,alpha:hA*a});}
+    else if(!done){const a=hA*clamp((t-T0)/0.3);
+      text('MONTH',W/2-35,L.sub,WIDE?28:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});
+      text(Math.max(1,mi)+' OF '+N,W/2-15,L.sub,WIDE?52:62,YEL,{align:'left',alpha:a});}
+    else{const a=hA*clamp((t-T1)/0.3),s='17 months sooner and '+gbp(DIFF)+' less interest';text(s,W/2,L.sub,fit(s,L.subfs,W-80,800),'#cfd3e0',{weight:800,alpha:a});}
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    const e='£50 MORE A MONTH. 17 MONTHS SOONER.';text(e,W/2,L.end,fit(e,L.es,W-80),YEL,{alpha:a});
+    const s1='£3,000 at 21.9% APR: £100 a month takes 42 months, '+gbp(SL.ints)+' interest';
+    text(s1,W/2,L.end+(WIDE?72:100),fit(s1,L.subfs,W-80,800),'#fff',{weight:800,alpha:clamp((t-END-0.5)/0.4)});
+    const s2='£150 a month: debt-free in 25 months, '+gbp(SR.ints)+' interest, '+gbp(DIFF)+' saved';
+    text(s2,W/2,L.end+(WIDE?116:155),fit(s2,L.subfs,W-80,800),GRN,{weight:800,alpha:clamp((t-END-0.8)/0.4)});
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const at=2.4,pressed=t>END+at,kk=clamp((t-END-at)/0.15),sq=1-0.08*Math.sin(Math.PI*kk);
+      g.save();g.globalAlpha=c;g.translate(C.bx,C.by);g.scale(sq,sq);g.fillStyle=pressed?'#2a2d35':YEL;rr(-C.bw/2,-C.bh/2,C.bw,C.bh,C.bh/2);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by+1,C.bs*sq,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: £3,000 at 21.9% APR, fixed monthly payments, no fees or new spending.',d2='Real rates and terms vary. Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,fit(d1+' '+d2,L.ds,W-60,500),'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,fit(d1,L.ds,W-60,500),'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+30,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
