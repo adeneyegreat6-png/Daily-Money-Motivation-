@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>const WIDE=location.search.includes('wide');if(WIDE){const c=document.getElementById('c');c.width=1920;c.height=1080;}</script>
+<script src="common.js"></script>
+<script>
+// ===== "Debt Payoff: Put Your Windfall on the Debt" — boss machine =====
+// Both owe £2,000 on a card at 21.9% APR (1.825% a month), both pay £100 a month, no new spending.
+// Both get a £600 tax refund on day one. Left spends it. Right pays it straight onto the card (balance £1,400).
+const DEBT=2000,APR=0.219,PAY=100,WIND=600,r=APR/12;
+function sim(b){const bal=[b],int=[0];let I=0;while(b>0.005){const i=b*r;I+=i;b+=i;b-=Math.min(PAY,b);bal.push(Math.max(0,b));int.push(I);}return {bal,int,m:bal.length-1,I};}
+const SL=sim(DEBT),SR=sim(DEBT-WIND);
+const ML=SL.m,MR=SR.m,IL=Math.round(SL.I),IR=Math.round(SR.I),SOONER=ML-MR,LESS=IL-IR,OWE_AT_R=Math.round(SL.bal[MR]);
+if(ML!==26||MR!==17||IL!==511||IR!==232||SOONER!==9||LESS!==279||OWE_AT_R!==748)throw new Error('numbers changed '+[ML,MR,IL,IR,SOONER,LESS,OWE_AT_R]);
+console.log('spend:',ML,'months',IL,'interest | windfall on debt:',MR,'months',IR,'interest | sooner',SOONER,'less',LESS,'left owes at R free',OWE_AT_R);
+const T0=4.4,WK=0.37,T1=T0+ML*WK+0.08,END=15.9; // T1≈14.1
+const L=WIDE?{FLOOR:800,COLX:[470,1430],sc:0.75,mx:960,my:320,ms:0.75,head:[80,155],hs:62,sub:232,subfs:30,age:232,tag:440,BW:110,BH:230,
+  lab:[70,120,154],fs:[60,24,20],bub:420,ev:[365,440],evs:[44,66],cta:{tx:860,ty:1018,ts:30,b:[1115,990,190,56,28],bx:1210,by:1019,bs:26},disc:1062,ds:15,end:[80,152],es:58,line:[260,1660],maxw:1800}
+ :{FLOOR:1320,COLX:[270,810],sc:0.95,mx:540,my:530,ms:1,head:[250,335],hs:70,sub:430,subfs:34,age:430,tag:885,BW:150,BH:300,
+  lab:[80,140,174],fs:[68,26,21],bub:868,ev:[640,730],evs:[46,72],cta:{tx:540,ty:1640,ts:34,b:[420,1676,240,66,33],bx:540,by:1709,bs:30},disc:1540,ds:19,end:[250,325],es:56,line:[40,1000],maxw:1000};
+const {FLOOR,COLX}=L;
+function fit(s,size,weight=900){g.save();g.font=`${weight} ${size}px ${F}`;const w=g.measureText(s).width;g.restore();return w>L.maxw?size*L.maxw/w:size;}
+const figX=i=>COLX[i]-110, barX=i=>COLX[i]+90;
+function bag(x,y,s,a=1,col='#ff6fa8'){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);
+  g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(0,-s/2,s*0.22,Math.PI,0);g.stroke();
+  g.fillStyle='#111';rr(-s/2-2,-s/2-2,s+4,s+4,4);g.fill();g.fillStyle=col;rr(-s/2,-s/2,s,s,3);g.fill();
+  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-s/2,-s/2,s,s*0.16);g.restore();}
+function note(x,y,s,a=1){if(a<=0)return;g.save();g.globalAlpha*=a;g.translate(x,y);
+  g.fillStyle='#111';rr(-s/2-2,-s*0.32-2,s+4,s*0.64+4,4);g.fill();g.fillStyle='#3ddc84';rr(-s/2,-s*0.32,s,s*0.64,3);g.fill();
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;rr(-s/2+3,-s*0.32+3,s-6,s*0.64-6,2);g.stroke();g.restore();
+  text('£600',x,y+1,s*0.3,'#0b3d22',{weight:900,alpha:a});}
+function tag(s,x,y,a,col){if(a<=0)return;const fs=WIDE?22:26;g.save();g.globalAlpha=a;g.font=`800 ${fs}px Inter`;const w=g.measureText(s).width+36,h=WIDE?42:48;
+  g.fillStyle='#14161b';g.strokeStyle=col;g.lineWidth=2.5;rr(x-w/2,y-h/2,w,h,h/2);g.fill();g.stroke();g.restore();text(s,x,y+1,fs,col,{weight:800,alpha:a});}
+// debt bar: ghost frame for £2,000, red fill for what is still owed
+function bar(i,bal,a,flash){if(a<=0)return;const x=barX(i),w=L.BW,H=L.BH,h=H*bal/DEBT,top=FLOOR-H;
+  g.save();g.globalAlpha=a;g.fillStyle='#14161b';g.strokeStyle='#2c303a';g.lineWidth=3;rr(x-w/2,top,w,H,10);g.fill();g.stroke();
+  if(h>12){g.fillStyle=flash?'#ff8a9b':'#e8394f';rr(x-w/2+5,FLOOR-h,w-10,h-4,7);g.fill();g.fillStyle='rgba(255,255,255,.12)';g.fillRect(x-w/2+12,FLOOR-h+6,10,Math.max(0,h-16));}
+  g.restore();
+  if(bal>0.5){text(gbp(bal),x,top-(WIDE?44:52),WIDE?32:38,'#fff',{alpha:a});text('OWED',x,top-(WIDE?16:20),WIDE?17:20,'#e8394f',{weight:800,spacing:3,alpha:a});}
+  else{text('DEBT',x,top+H*0.38,WIDE?28:34,'#3ddc84',{alpha:a});text('FREE',x,top+H*0.38+(WIDE?34:42),WIDE?28:34,'#3ddc84',{alpha:a});
+    text('✓',x,top-(WIDE?30:36),WIDE?44:54,'#3ddc84',{alpha:a});}
+}
+function machine(t,a,mood){
+  if(a<=0)return;const s=L.ms,firing=t>=2.2&&t<3.3,sh=firing?Math.sin(t*60)*3:0;
+  g.save();g.globalAlpha=a;g.translate(L.mx+sh,L.my);g.scale(s,s);
+  g.fillStyle='#f1e7d0';for(const k of [-1,1]){g.beginPath();g.moveTo(k*95,4);g.lineTo(k*150,-70);g.lineTo(k*135,6);g.closePath();g.fill();}
+  g.fillStyle='#e8394f';g.strokeStyle='#111';g.lineWidth=6;rr(-150,0,300,300,30);g.fill();g.stroke();
+  g.fillStyle='rgba(255,255,255,.08)';rr(-140,10,40,280,16);g.fill();
+  const fl=firing&&Math.floor(t*8)%2;g.fillStyle=mood==='sad'?'#3a3d46':fl?'#ffe066':'#ffd23f';rr(-130,-58,260,50,25);g.fill();g.strokeStyle='#111';g.lineWidth=5;rr(-130,-58,260,50,25);g.stroke();
+  g.restore();
+  text(mood==='sad'?'PLAN WINS':'SPEND IT!',L.mx+sh,L.my-33*s,25*s,mood==='sad'?'#fff':'#111',{alpha:a});
+  g.save();g.globalAlpha=a;g.translate(L.mx+sh,L.my);g.scale(s,s);
+  for(const k of [-1,1]){g.fillStyle='#fff';g.beginPath();g.arc(k*62,58,24,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(k*58,mood==='sad'?66:62,10,0,7);g.fill();
+    g.strokeStyle='#111';g.lineWidth=8;g.beginPath();if(mood==='sad'){g.moveTo(k*90,34);g.lineTo(k*36,26);}else{g.moveTo(k*95,26);g.lineTo(k*34,42);}g.stroke();}
+  g.fillStyle='#0d0e11';rr(-112,96,224,122,14);g.fill();
+  g.restore();
+  const l1=mood==='sad'?'FREE SOONER':t<3.3?'TAX REFUND':'TREAT YOURSELF',l2=mood==='sad'?SOONER+' MONTHS':t<3.3?gbp(WIND):'GO ON...';
+  text(l1,L.mx+sh,L.my+126*s,(l1.length>11?18:22)*s,'#ffd23f',{alpha:a});
+  text(l2,L.mx+sh,L.my+180*s,(l2.length>5?34:44)*s,'#fff',{alpha:a});
+  g.save();g.globalAlpha=a;g.translate(L.mx+sh,L.my);g.scale(s,s);g.fillStyle='#111';rr(-72,236,144,36,10);g.fill();g.restore();
+}
+const mouth=()=>[L.mx,L.my+254*L.ms];
+function fly(x0,y0,x1,y1,q,arc){return [x0+(x1-x0)*q,y0+(y1-y0)*q-Math.sin(q*Math.PI)*arc];}
+function balAt(S,t){if(t<T0)return S.bal[0];const f=(t-T0)/WK,k=Math.floor(f),q=eOut(clamp((f-k)/0.5));
+  if(k>=S.m)return 0;return S.bal[k]+(S.bal[k+1]-S.bal[k])*q;}
+function render(t){
+  g.fillStyle='#07080b';g.fillRect(0,0,W,H);
+  const sp=g.createRadialGradient(L.mx,L.my+150,40,L.mx,L.my+150,WIDE?900:800);sp.addColorStop(0,'rgba(232,57,79,.14)');sp.addColorStop(1,'rgba(232,57,79,0)');g.fillStyle=sp;g.fillRect(0,0,W,H);
+  g.fillStyle='#0e1015';g.fillRect(0,FLOOR,W,H-FLOOR);g.fillStyle='#22252d';g.fillRect(L.line[0],FLOOR,L.line[1]-L.line[0],3);
+  const running=t>=T0&&t<T1,done=t>=T1;
+  const mo=t<T0?0:Math.min(ML,Math.floor((t-T0)/WK)+1);
+  const intro=clamp((t-0.6)/0.4),tagOut=1-clamp((t-T0+0.3)/0.3);
+  const mA=clamp((t-0.5)/0.4)*(1-0.88*clamp((t-T1-0.4)/0.5));
+  machine(t,mA,done?'sad':'angry');
+  const [ox,oy]=mouth(),arc=WIDE?120:160,ns=WIDE?60:76,TS=2.6,FLY=0.55;
+  // windfall notes fly out to both people
+  const q=clamp((t-TS)/FLY);
+  const lx=figX(0)+60,ly=FLOOR-(WIDE?230:290),rx=barX(1),ry=FLOOR-L.BH-(WIDE?30:40);
+  if(t>=TS&&q<1){note(...fly(ox,oy,lx,ly,eOut(q),arc),ns);note(...fly(ox,oy,rx,ry,eOut(q),arc),ns);}
+  // right: note drops into the debt bar
+  const dq=clamp((t-TS-FLY)/0.35);if(q>=1&&dq<1)note(rx,ry+(L.BH*0.3)*eIn(dq),ns,1-dq);
+  const rDrop=t<TS+FLY?0:eOut(clamp((t-TS-FLY-0.1)/0.5));
+  // left: note becomes shopping bags
+  const sq=clamp((t-TS-FLY)/0.3);if(q>=1&&sq<1)note(lx,ly,ns*(1-0.5*sq),1-sq);
+  const bagA=clamp((t-TS-FLY-0.15)/0.3),bs=WIDE?36:44;
+  if(bagA>0){const bx=figX(0)-(WIDE?90:115);for(let k=0;k<3;k++)bag(k===2?bx+(bs+6)/2:bx+k*(bs+6),FLOOR-bs/2-(k===2?bs+4:0),bs,bagA*(done?0.6:1),['#ff6fa8','#7aa7ff','#ffd23f'][k]);}
+  pop('£600 SPENT',figX(0)+40,L.tag-(WIDE?55:62),(t-TS-FLY-0.1)/1.1,'#ff6fa8',WIDE?30:36);
+  pop('−£600 OFF DEBT',COLX[1]+(WIDE?0:40),L.tag-(WIDE?55:62),(t-TS-FLY-0.1)/1.1,'#3ddc84',WIDE?34:42);
+  const barA=clamp((t-1.0)/0.4);
+  const bL=balAt(SL,t),bR=t<T0?DEBT-WIND*rDrop:balAt(SR,t);
+  const pf=f=>{if(!running)return false;const ph=((t-T0)/WK)%1;return ph<0.25&&f;};
+  bar(0,bL,barA,pf(bL>0));bar(1,bR,barA,pf(bR>0));
+  const freeR=t>=T0+MR*WK;
+  if(running&&freeR)pop('DEBT FREE!',barX(1),FLOOR-L.BH-(WIDE?80:96),(t-T0-MR*WK)/1.3,'#3ddc84',WIDE?34:40);
+  const intAt=(S)=>{if(t<T0)return 0;return S.int[Math.min(S.m,mo)];};
+  {const cx=figX(0);let face='happy',armR=0.4;if(running&&mo>MR)face='shock';if(done)face='sad';if(t>TS+FLY&&t<T0)armR=1.2;
+    stick(cx,FLOOR,{acc:'cap',face,armL:0.15,armR,look:1,scale:L.sc,bob:Math.sin(t*3)*2});
+    tag('SPENDS THE £600',cx+40,L.tag,clamp((t-1.2)/0.4)*tagOut,'#ff6fa8');
+    const ba=running&&mo>=MR&&mo<=MR+6?clamp((mo-MR)/1)*(1-clamp((mo-MR-5)/1)):0;if(ba>0)bubble(SOONER+' more months?!',cx+90,L.bub,ba);
+    text(gbp(done?IL:intAt(SL)),COLX[0],FLOOR+L.lab[0],L.fs[0],'#ff6fa8',{alpha:intro});
+    text('INTEREST PAID',COLX[0],FLOOR+L.lab[1],L.fs[1],'#ff6fa8',{spacing:3,alpha:intro});
+    text(done||mo>=ML?'debt free in month '+ML:'still paying...',COLX[0],FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});}
+  {const cx=figX(1);const face=freeR||done?'cool':t>TS+FLY?'happy':'meh';
+    stick(cx,FLOOR,{acc:'beanie',face,armL:0.15,armR:freeR&&!done?2.6:0.3,look:1,scale:L.sc,bob:Math.sin(t*4+1)*2});
+    tag('PAYS IT ON THE CARD',cx+20,L.tag,clamp((t-2.0)/0.4)*tagOut,'#3ddc84');
+    const ba=running&&mo>=2&&mo<=6?clamp((mo-2)/1)*(1-clamp((mo-5.5)/1)):0;if(ba>0)bubble('Less debt, less interest!',cx+(WIDE?70:-40),L.bub,ba);
+    text(gbp(done?IR:intAt(SR)),COLX[1],FLOOR+L.lab[0],L.fs[0],'#3ddc84',{alpha:intro});
+    text('INTEREST PAID',COLX[1],FLOOR+L.lab[1],L.fs[1],'#3ddc84',{spacing:3,alpha:intro});
+    text(freeR||done?'debt free in month '+MR:'still paying...',COLX[1],FLOOR+L.lab[2],L.fs[2],'#8f95a6',{weight:700,spacing:1,alpha:intro});}
+  const ga=clamp((t-T1-0.5)/0.3)*(1-clamp((t-END+0.2)/0.3));
+  if(ga>0){const e='SAME '+gbp(DEBT)+' DEBT, SAME '+gbp(PAY)+'/MONTH =';text(e,W/2,L.ev[0],fit(e,L.evs[0]),'#fff',{stroke:8,sc:'#07080b',alpha:ga});
+    const e2=SOONER+' MONTHS SOONER, '+gbp(LESS)+' LESS';text(e2,W/2,L.ev[1],fit(e2,L.evs[1]),'#ffd23f',{stroke:10,sc:'#07080b',alpha:ga});}
+  const hA=1-clamp((t-END)/0.4);
+  if(hA>0){
+    text('DEBT PAYOFF:',W/2,L.head[0],fit('DEBT PAYOFF:',L.hs),'#fff',{alpha:hA*clamp(t/0.4)});
+    const h2='PUT YOUR WINDFALL ON THE DEBT';text(h2,W/2,L.head[1],fit(h2,L.hs),'#ffd23f',{alpha:hA*clamp((t-0.3)/0.4)});
+    const sub=gbp(DEBT)+' card at 21.9% APR · both pay '+gbp(PAY)+' a month';
+    if(t<T0)text(sub,W/2,L.sub,fit(sub,L.subfs,700),'#9aa0b2',{weight:700,alpha:hA*clamp((t-0.8)/0.4)*(1-clamp((t-T0+0.4)/0.3))});
+    else{const a=hA*clamp((t-T0)/0.3);
+      text('MONTH',W/2-35,L.age,WIDE?28:30,'#9aa0b2',{align:'right',spacing:6,alpha:a});text(String(mo),W/2-15,L.age,WIDE?60:70,'#ffd23f',{align:'left',alpha:a});}
+  }
+  if(t>=END){const a=clamp((t-END-0.2)/0.4);
+    const e1='PUT THE WINDFALL ON THE DEBT.',e2=SOONER+' MONTHS SOONER, '+gbp(LESS)+' LESS INTEREST.';
+    text(e1,W/2,L.end[0],fit(e1,L.es),'#fff',{alpha:a});
+    text(e2,W/2,L.end[1],fit(e2,L.es),'#3ddc84',{alpha:clamp((t-END-0.6)/0.4)});
+    const c=clamp((t-END-1.2)/0.4),C=L.cta;
+    text('Follow Daily Money Motivation',C.tx,C.ty,C.ts,'#cfd3e0',{weight:700,alpha:c});
+    if(c>0){const pressed=t>END+2.4;g.save();g.globalAlpha=c;g.fillStyle=pressed?'#2a2d35':'#ffd23f';rr(...C.b);g.fill();g.restore();
+      text(pressed?'Following':'Follow',C.bx,C.by,C.bs,pressed?'#fff':'#111',{alpha:c});}
+    const d1='Illustration only: £2,000 card, 21.9% APR, £100 a month, £600 paid on day one, no new spending.',d2='Your numbers will differ. Not financial advice.';
+    if(WIDE)text(d1+' '+d2,W/2,L.disc,L.ds,'#6f7486',{weight:500,alpha:a});
+    else{text(d1,W/2,L.disc,fit(d1,L.ds,500),'#6f7486',{weight:500,alpha:a});text(d2,W/2,L.disc+28,L.ds,'#6f7486',{weight:500,alpha:a});}
+  }
+}
+window.render=render;render(0);
+</script></body></html>
