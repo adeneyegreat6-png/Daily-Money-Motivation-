@@ -1,0 +1,103 @@
+{
+ "date": "2027-01-03",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "penny-a-day-challenge",
+   "c": [
+    "THE",
+    "*1P*",
+    "SAVING",
+    "CHALLENGE"
+   ],
+   "sub": "Save *£667.95* in one year.",
+   "lab": "How…",
+   "pts": [
+    [
+     "Start with 1p",
+     "(yes, one penny)",
+     "Day 1 save 1p, day 2 save 2p",
+     "Add a penny more each day"
+    ],
+    [
+     "Watch it grow",
+     "(small steps add up)",
+     "Day 100 is just £1.00",
+     "Day 365 is £3.65"
+    ],
+    [
+     "Know the total",
+     "(all 365 days together)",
+     "The full year comes to £667.95",
+     "Interest would be on top"
+    ],
+    [
+     "Flip it if you like",
+     "(beat next December's squeeze)",
+     "Start at £3.65 and count down",
+     "The hardest days come first"
+    ],
+    [
+     "Make it automatic",
+     "(so you don't have to remember)",
+     "Some banking apps can do it for you",
+     "Or move a week's total every Sunday"
+    ]
+   ],
+   "cta": "Pennies now. Breathing room later.",
+   "fin": true,
+   "risk": false,
+   "cap": "1p today, 2p tomorrow... and £667.95 by the end of the year. 🪙\n\nComment 'IN' if you're doing it.",
+   "tags": "#SavingChallenge #1pChallenge #SavingMoney #MoneyHabits #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "warm-home-lower-bill",
+   "c": [
+    "CUT THE",
+    "BILL,",
+    "KEEP THE",
+    "*WARMTH*"
+   ],
+   "sub": "Energy just went up. *Waste less of it.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "Time your heating",
+     "(heat the hours you need)",
+     "Set the timer around your day",
+     "Don't go cold if age or health puts you at risk"
+    ],
+    [
+     "Block the draughts",
+     "(warm air escapes quietly)",
+     "Check doors, windows and letterbox",
+     "Close curtains when it gets dark"
+    ],
+    [
+     "Wash smarter",
+     "(hot water costs money)",
+     "Use a full load on 30°",
+     "Keep showers short"
+    ],
+    [
+     "Stop standby waste",
+     "(little lights, all night)",
+     "Switch off what you aren't using",
+     "Leave fridges and medical kit on"
+    ],
+    [
+     "Check for support",
+     "(many people never ask)",
+     "Look up help with energy bills on GOV.UK",
+     "Ask your supplier about hardship funds"
+    ]
+   ],
+   "cta": "Stay warm. Just stop paying for waste.",
+   "fin": true,
+   "risk": false,
+   "cap": "With the price cap up from 1 January, every bit of wasted heat costs more. 🏠\n\nWhich tip will you try tonight?",
+   "tags": "#EnergySaving #EnergyBills #MoneySavingUK #CostOfLivingUK #SaveMoney #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}

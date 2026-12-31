@@ -1,0 +1,102 @@
+{
+ "date": "2027-01-01",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "money-goals-that-stick",
+   "c": [
+    "MONEY",
+    "GOALS",
+    "THAT",
+    "*STICK*"
+   ],
+   "sub": "Most resolutions fail. *Build yours differently.*",
+   "lab": "Try this…",
+   "pts": [
+    [
+     "Make it a number",
+     "('save more' is not a plan)",
+     "Say how much and by when",
+     "Break it into a weekly amount"
+    ],
+    [
+     "Automate it",
+     "(willpower runs out, standing orders don't)",
+     "Set it to leave on payday",
+     "Send it to a separate account"
+    ],
+    [
+     "Start too small",
+     "(you can always raise it)",
+     "£10 a week is £520 in a year",
+     "Increase it when it feels easy"
+    ],
+    [
+     "Check weekly",
+     "(five minutes keeps you honest)",
+     "Pick a day and a time",
+     "Look, adjust, carry on"
+    ],
+    [
+     "Plan the slip",
+     "(one bad week is not failure)",
+     "Decide now how you will restart",
+     "Never miss twice in a row"
+    ]
+   ],
+   "cta": "Goals set the direction. Habits do the walking.",
+   "fin": true,
+   "risk": false,
+   "cap": "Happy New Year! ✨ Skip the vague resolution and build a money goal you can actually keep.\n\nSave this and set up one standing order this week.",
+   "tags": "#NewYear2027 #MoneyGoals #SavingMoney #Discipline #MoneyHabits #PersonalFinanceUK #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "survive-long-january",
+   "c": [
+    "SURVIVE",
+    "THE LONG",
+    "*JANUARY*"
+   ],
+   "sub": "Make your money *last until payday.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "Count the days",
+     "(December pay has to stretch)",
+     "Count the days to your next payday",
+     "Subtract bills still to come"
+    ],
+    [
+     "Give yourself a weekly pot",
+     "(so week one can't eat week four)",
+     "Divide what's left by the weeks",
+     "Move each week's money on Monday"
+    ],
+    [
+     "Shop your cupboards",
+     "(you own more meals than you think)",
+     "Plan three dinners from what you have",
+     "Buy only the missing items"
+    ],
+    [
+     "Say a friendly no",
+     "(your friends are probably skint too)",
+     "Suggest a walk or a night in",
+     "Honesty is cheaper than overdraft fees"
+    ],
+    [
+     "Struggling? Speak up",
+     "(early help gives you more options)",
+     "Talk to whoever you owe",
+     "Free debt advice: StepChange or Citizens Advice"
+    ]
+   ],
+   "cta": "A plan makes January shorter.",
+   "fin": true,
+   "risk": false,
+   "cap": "January can feel 90 days long. 😅 Here's how to make your money reach payday.\n\nSend this to the friend who's already counting down.",
+   "tags": "#January #Payday #Budgeting #MoneySavingUK #CostOfLivingUK #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}

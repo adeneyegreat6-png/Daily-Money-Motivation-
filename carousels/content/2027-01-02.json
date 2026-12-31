@@ -1,0 +1,102 @@
+{
+ "date": "2027-01-02",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "self-assessment-31-january",
+   "c": [
+    "TAX",
+    "RETURN",
+    "DUE",
+    "*31 JAN*"
+   ],
+   "sub": "Side hustle or self-employed? *Read this.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "Check if it's you",
+     "(the £1,000 trading allowance)",
+     "Earned over £1,000 before expenses from self-employment in 2025/26?",
+     "You will likely need to file a return"
+    ],
+    [
+     "Get your login ready",
+     "(codes can take days to arrive)",
+     "Sign in to HMRC online now",
+     "Not registered? Start today on GOV.UK"
+    ],
+    [
+     "Gather the numbers",
+     "(6 April 2025 to 5 April 2026)",
+     "Income, expenses and any PAYE details",
+     "Keep the records that back them up"
+    ],
+    [
+     "File before the rush",
+     "(late filing starts at £100)",
+     "Online deadline: 31 January 2027",
+     "Filing early doesn't mean paying early"
+    ],
+    [
+     "Plan the payment",
+     "(it may include money on account)",
+     "The bill is also due 31 January",
+     "Can't pay in full? Contact HMRC about Time to Pay"
+    ]
+   ],
+   "cta": "Do it in January week one, not at 11pm on the 31st.",
+   "fin": true,
+   "risk": false,
+   "cap": "If you made money on the side in the 2025/26 tax year, check this now, not on the 31st. 🧾\n\nSave it and tag a side hustler.",
+   "tags": "#SelfAssessment #SideHustle #HMRC #SelfEmployedUK #TaxTips #PersonalFinanceUK #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "discipline-on-low-days",
+   "c": [
+    "WHEN",
+    "*MOTIVATION*",
+    "DISAPPEARS"
+   ],
+   "sub": "And it will. *Do this instead.*",
+   "lab": "Try this…",
+   "pts": [
+    [
+     "Shrink the task",
+     "(starting is the hard part)",
+     "Do it for five minutes",
+     "Permission to stop usually keeps you going"
+    ],
+    [
+     "Follow the plan",
+     "(don't renegotiate every morning)",
+     "Decide the night before",
+     "Treat it like an appointment"
+    ],
+    [
+     "Fix your surroundings",
+     "(make the right thing easier)",
+     "Lay out what you need",
+     "Move temptations out of reach"
+    ],
+    [
+     "Keep the streak alive",
+     "(a small day still counts)",
+     "One page, one walk, one pound saved",
+     "Zero is the only thing to avoid"
+    ],
+    [
+     "Remember your why",
+     "(a reason outlasts a mood)",
+     "Write it in one sentence",
+     "Read it when you want to quit"
+    ]
+   ],
+   "cta": "Feelings change. Your standards don't have to.",
+   "fin": false,
+   "risk": false,
+   "cap": "Motivation got you started. It won't be there every day. 🔥\n\nWhat's the one thing you'll still do on a low day?",
+   "tags": "#Discipline #Motivation #SelfImprovement #SuccessMindset #HabitBuilding #Consistency #DailyMoneyMotivation"
+  }
+ ]
+}

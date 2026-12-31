@@ -1,0 +1,104 @@
+{
+ "date": "2026-12-31",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "meter-reading-today",
+   "c": [
+    "TAKE A",
+    "*METER*",
+    "*READING*",
+    "TODAY"
+   ],
+   "sub": "Energy prices *change at midnight.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "The cap goes up",
+     "(1 January to 31 March 2027)",
+     "The typical price-capped bill rises 26%",
+     "From £1,723 to £2,166 a year (Direct Debit)",
+     "Great Britain. Your bill depends on how much you use. Source: Ofgem."
+    ],
+    [
+     "Read your meter",
+     "(before the new rates start)",
+     "Note both gas and electricity",
+     "Take a photo so you have proof"
+    ],
+    [
+     "Send it in",
+     "(don't let your supplier guess)",
+     "Use your supplier's app or website",
+     "Smart meter? Check it is sending readings"
+    ],
+    [
+     "Check your tariff",
+     "(a fixed deal isn't moved by the cap)",
+     "See if you are fixed or variable",
+     "Compare fixes, and check exit fees first"
+    ],
+    [
+     "Ask for help early",
+     "(before the arrears build up)",
+     "Ask your supplier about payment plans",
+     "Ask to join the Priority Services Register if you are vulnerable"
+    ]
+   ],
+   "cta": "Two minutes today. No guesswork tomorrow.",
+   "fin": true,
+   "risk": false,
+   "cap": "Energy prices change on 1 January. If your home is on the price cap in Great Britain, take a meter reading today so you're not charged the new rate for December's usage. 🔌\n\nSend this to someone who always forgets.",
+   "tags": "#EnergyBills #PriceCap #MoneySavingUK #CostOfLivingUK #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "year-end-money-review",
+   "c": [
+    "CLOSE",
+    "THE YEAR",
+    "LIKE A",
+    "*BOSS*"
+   ],
+   "sub": "5 money checks *before 2027 starts.*",
+   "lab": "Tonight…",
+   "pts": [
+    [
+     "Add up what you owe",
+     "(you can't fix what you won't look at)",
+     "List every balance and interest rate",
+     "Circle the most expensive one"
+    ],
+    [
+     "Add up what you have",
+     "(your real starting line)",
+     "Current accounts, savings and pensions",
+     "Write the total down with today's date"
+    ],
+    [
+     "Find the leaks",
+     "(the payments you stopped noticing)",
+     "Scroll through December's statement",
+     "Cancel one thing you don't use"
+    ],
+    [
+     "Name one win",
+     "(progress counts, even small)",
+     "A debt paid down or a habit kept",
+     "Use it as proof you can do more"
+    ],
+    [
+     "Pick one number",
+     "(one target beats ten wishes)",
+     "For example: £500 saved by 31 March",
+     "Put it where you will see it daily"
+    ]
+   ],
+   "cta": "New year. Same you. Better system.",
+   "fin": true,
+   "risk": false,
+   "cap": "Before the fireworks, give your money 15 minutes. 🎆\n\nWhat's your one money number for 2027? Comment it below.",
+   "tags": "#NewYearGoals #MoneyGoals #Budgeting #PersonalFinanceUK #MoneyMindset #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}

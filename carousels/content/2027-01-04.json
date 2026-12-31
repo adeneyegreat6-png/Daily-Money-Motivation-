@@ -1,0 +1,102 @@
+{
+ "date": "2027-01-04",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "isa-before-5-april",
+   "c": [
+    "USE IT",
+    "OR",
+    "*LOSE IT*"
+   ],
+   "sub": "Your ISA allowance *resets on 6 April.*",
+   "lab": "Know this…",
+   "pts": [
+    [
+     "What an ISA does",
+     "(a tax-free wrapper)",
+     "No UK tax on interest or gains inside it",
+     "You can hold cash or investments"
+    ],
+    [
+     "The yearly limit",
+     "(£20,000 across your ISAs)",
+     "Unused allowance does not roll over",
+     "The tax year ends on 5 April"
+    ],
+    [
+     "You don't need £20,000",
+     "(small amounts count)",
+     "Many accounts open with very little",
+     "Regular monthly deposits work well"
+    ],
+    [
+     "Match it to your goal",
+     "(time matters)",
+     "Money needed soon: cash is steadier",
+     "Five years or more: some consider investing"
+    ],
+    [
+     "Don't leave it late",
+     "(providers can be busy)",
+     "Check access rules and rates",
+     "Pay in well before 5 April"
+    ]
+   ],
+   "cta": "Shelter what you save, while you can.",
+   "fin": true,
+   "risk": true,
+   "cap": "The ISA clock is ticking: the tax year ends on 5 April 2027. ⏳\n\nSave this and check how much of your allowance you've used.",
+   "tags": "#ISA #SavingsUK #TaxFree #PersonalFinanceUK #MoneyTips #WealthBuilding #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "minimum-wage-april-2027",
+   "c": [
+    "A PAY",
+    "*RISE*",
+    "IS",
+    "COMING"
+   ],
+   "sub": "New minimum wage from *1 April 2027.*",
+   "lab": "Know this…",
+   "pts": [
+    [
+     "21 and over",
+     "(National Living Wage)",
+     "Rises from £12.71 to £13.21 an hour",
+     "That's 50p more for each hour"
+    ],
+    [
+     "18 to 20",
+     "(a separate rate)",
+     "Rises from £10.85 to £11.27 an hour",
+     "The rate changes when you turn 21"
+    ],
+    [
+     "Under 18 and apprentices",
+     "(check which applies)",
+     "Rises from £8.00 to £8.31 an hour",
+     "Some apprentices move to the age rate"
+    ],
+    [
+     "Check your payslip",
+     "(mistakes happen)",
+     "Compare your hourly rate after 1 April",
+     "It applies from your first pay period starting on or after 1 April"
+    ],
+    [
+     "Plan the extra",
+     "(before you get used to it)",
+     "Decide now where the rise will go",
+     "Save part of it automatically"
+    ]
+   ],
+   "cta": "A raise only helps if you give it a job.",
+   "fin": true,
+   "risk": false,
+   "cap": "Minimum wage rates go up in April 2027. 💷 Know your number and check your payslip.\n\nSend this to someone starting work this year.",
+   "tags": "#MinimumWage #NationalLivingWage #Payday #KnowYourRights #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}

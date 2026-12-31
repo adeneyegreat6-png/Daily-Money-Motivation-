@@ -1,0 +1,48 @@
+@font-face { font-family:'Poppins'; font-weight:400; src:url('Poppins-Regular.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:500; src:url('Poppins-Medium.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:600; src:url('Poppins-SemiBold.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:400; font-style:italic; src:url('Poppins-Italic.ttf'); }
+@font-face { font-family:'Poppins'; font-weight:500; font-style:italic; src:url('Poppins-MediumItalic.ttf'); }
+@font-face { font-family: 'Bebas'; src: url('BebasNeue-Regular.ttf'); }
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --ink:#0B0704; --gold:#E3B13C; --cream:#F6F0DB; --red:#C7190A; }
+html, body { width:1080px; height:1350px; overflow:hidden; background:var(--ink); }
+.slide { position:relative; width:1080px; height:1350px; overflow:hidden;
+  background: radial-gradient(ellipse 90% 60% at 60% 18%, #3b1d10 0%, #1d0d07 55%, #0B0704 100%);
+  font-family:'Poppins', sans-serif; color:var(--cream); }
+.photo { position:absolute; object-fit:cover; }
+.shade { position:absolute; inset:0; background: linear-gradient(to bottom, rgba(11,7,4,.55) 0%, rgba(11,7,4,0) 16%); }
+.frame { position:absolute; inset:26px; border:2px solid rgba(227,177,60,.5); z-index:5; }
+.wm { position:absolute; top:64px; display:flex; align-items:center; z-index:6; }
+.wm.left { left:72px; } .wm.right { right:72px; }
+.wm.bottom { top:auto; bottom:60px; left:50%; transform:translateX(-50%); }
+.wm-a { font-family:'Bebas'; font-size:42px; letter-spacing:2px; color:var(--cream); line-height:1; padding-top:4px; }
+.wm-b { margin-left:10px; background:var(--gold); transform:skewX(-12deg); padding:6px 14px 2px; }
+.wm-b span { display:block; transform:skewX(12deg); font-family:'Bebas'; font-size:38px; letter-spacing:1.5px; color:var(--ink); line-height:1; }
+.card { position:absolute; left:90px; width:900px; top:404px; border-radius:46px; padding:58px 78px 64px; z-index:4; box-shadow:0 34px 70px rgba(0,0,0,.5); }
+.card.dark { background:rgba(11,7,4,.93); color:var(--cream); }
+.card.gold { background:var(--gold); color:var(--ink); }
+.badge { width:96px; height:96px; border-radius:22px; margin:0 auto 30px; display:flex; align-items:center; justify-content:center; font-family:'Bebas'; font-size:76px; line-height:1; padding-top:8px; }
+.dark .badge { background:var(--gold); color:var(--ink); }
+.gold .badge { background:var(--ink); color:var(--cream); }
+.title { font-family:'Bebas'; font-size:108px; line-height:.95; letter-spacing:1.5px; text-align:center; text-wrap:balance; }
+.why { font-size:33px; line-height:1.38; text-align:center; margin-top:18px; opacity:.85; text-wrap:balance; }
+.label { display:block; width:max-content; margin:38px auto 24px; font-weight:500; font-style:italic; font-size:40px; text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:9px; }
+.dark .label { color:var(--gold); }
+ul { list-style:none; }
+li { position:relative; padding-left:46px; font-size:37px; line-height:1.42; text-wrap:pretty; }
+li + li { margin-top:16px; }
+li::before { content:''; position:absolute; left:4px; top:.62em; width:13px; height:13px; border-radius:50%; background:currentColor; }
+.dark li::before { background:var(--gold); }
+.note { margin-top:30px; font-size:23px; line-height:1.35; font-style:italic; opacity:.72; text-align:center; }
+.redbar { width:130px; height:9px; background:var(--red); margin:0 auto 34px; }
+.cover-shade { position:absolute; inset:0; background: linear-gradient(to bottom, rgba(11,7,4,.6) 0%, rgba(11,7,4,0) 18%, rgba(11,7,4,0) 36%, rgba(11,7,4,.84) 54%, #0B0704 80%); }
+.cover-col { position:absolute; left:84px; right:84px; bottom:110px; z-index:4; display:flex; flex-direction:column; align-items:flex-start; }
+.headline { font-family:'Bebas'; font-size:188px; line-height:.88; letter-spacing:2px; color:var(--cream); white-space:nowrap; }
+.headline em { font-style:normal; color:var(--gold); }
+.cover-bar { width:250px; height:11px; background:var(--red); margin:34px 0 30px 6px; }
+.cover-sub { max-width:640px; margin-left:6px; font-size:38px; line-height:1.3; font-weight:500; color:var(--cream); }
+.cover-sub b { color:var(--gold); font-weight:500; }
+.swipe { position:absolute; right:84px; bottom:110px; display:flex; align-items:center; gap:16px; z-index:5; font-size:28px; font-weight:500; color:rgba(246,240,219,.8); }
+.swipe i { width:62px; height:62px; border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; }
+.swipe i svg { width:26px; height:26px; }
