@@ -1,0 +1,102 @@
+{
+ "date": "2027-01-05",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "christmas-returns-rights",
+   "c": [
+    "GIFT YOU",
+    "DON'T",
+    "*WANT?*"
+   ],
+   "sub": "Know your *return rights* before you queue.",
+   "lab": "Know this…",
+   "pts": [
+    [
+     "Changed your mind?",
+     "(in a shop, no automatic right)",
+     "Check the store's own returns policy",
+     "If they have one, they must follow it"
+    ],
+    [
+     "Bought online?",
+     "(you usually get 14 days)",
+     "Tell the seller within 14 days of delivery",
+     "Then 14 more days to send it back",
+     "Some goods are exempt, such as personalised items."
+    ],
+    [
+     "Faulty item?",
+     "(the law is on your side)",
+     "Return within 30 days for a refund",
+     "After 30 days, expect repair or replacement first"
+    ],
+    [
+     "Keep the proof",
+     "(gift receipts help)",
+     "Find the receipt or order email",
+     "A gift receipt can let you exchange it"
+    ],
+    [
+     "Act this week",
+     "(deadlines pass quietly)",
+     "Check the date on each item",
+     "Keep tags and packaging together"
+    ]
+   ],
+   "cta": "Money back beats a drawer full of regret.",
+   "fin": true,
+   "risk": false,
+   "cap": "Got a present that isn't quite right? 🎁 Check your rights before the deadline passes.\n\nSend this to someone with a bag of returns waiting.",
+   "tags": "#ConsumerRights #Returns #Refunds #MoneySavingUK #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "no-spend-reset",
+   "c": [
+    "TRY A",
+    "*NO-SPEND*",
+    "WEEK"
+   ],
+   "sub": "Reset your habits *without feeling punished.*",
+   "lab": "Try this…",
+   "pts": [
+    [
+     "Set the rules",
+     "(decide before you're tempted)",
+     "Bills, food and travel still get paid",
+     "Everything optional waits seven days"
+    ],
+    [
+     "Remove the triggers",
+     "(spending is often one tap away)",
+     "Delete saved cards from shopping apps",
+     "Mute the sales emails"
+    ],
+    [
+     "Keep a want list",
+     "(write it, don't buy it)",
+     "Note the item, price and date",
+     "Look again when the week ends"
+    ],
+    [
+     "Plan free fun",
+     "(an empty diary costs money)",
+     "Walk, library, a night in with friends",
+     "Decide the weekend on Wednesday"
+    ],
+    [
+     "Move the money",
+     "(make the win visible)",
+     "Total what you would have spent",
+     "Send it to savings or a debt"
+    ]
+   ],
+   "cta": "Seven days can show you what you really value.",
+   "fin": false,
+   "risk": false,
+   "cap": "You don't need a perfect January. You need one honest week. 💪\n\nWhat would be hardest for you to skip?",
+   "tags": "#NoSpendChallenge #Discipline #MoneyHabits #SavingMoney #PersonalFinanceUK #MoneyMindset #DailyMoneyMotivation"
+  }
+ ]
+}

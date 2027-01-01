@@ -1,0 +1,104 @@
+{
+ "date": "2027-01-06",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "buy-now-pay-later-rules",
+   "c": [
+    "PAY",
+    "LATER?",
+    "READ THIS",
+    "*FIRST*"
+   ],
+   "sub": "New UK rules started *15 July 2026.*",
+   "lab": "Know this…",
+   "pts": [
+    [
+     "Checks come first",
+     "(can you afford it?)",
+     "Covered lenders must check before lending",
+     "You may be declined, even for small buys"
+    ],
+    [
+     "See the terms",
+     "(before you agree)",
+     "Amounts, dates and late fees up front",
+     "Read them before you tap confirm"
+    ],
+    [
+     "Not all is covered",
+     "(check who lends)",
+     "Credit run by the shop itself is outside",
+     "So are deals made before 15 July 2026"
+    ],
+    [
+     "If it goes wrong",
+     "(you have somewhere to go)",
+     "Complain to the lender first",
+     "Then the Financial Ombudsman Service"
+    ],
+    [
+     "Can't keep up?",
+     "(speak early)",
+     "Contact the lender and ask for support",
+     "MoneyHelper can point you to free debt advice"
+    ]
+   ],
+   "cta": "It's still borrowing. Treat it that way.",
+   "fin": true,
+   "risk": false,
+   "cap": "Used 'pay later' for Christmas? 🛍️ Know what protects you, and what doesn't.\n\nSend this to someone with instalments due.",
+   "tags": "#BuyNowPayLater #DebtFree #CreditUK #MoneySavingUK #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "sell-your-clutter",
+   "c": [
+    "YOUR",
+    "CLUTTER",
+    "IS",
+    "*CASH*"
+   ],
+   "sub": "Turn what you don't use *into a head start.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "Do a 20-minute sweep",
+     "(one room at a time)",
+     "Clothes, games, gadgets, unused gifts",
+     "If you haven't used it in a year, list it"
+    ],
+    [
+     "Make it look good",
+     "(photos sell)",
+     "Use daylight and a plain background",
+     "Be honest about marks and faults"
+    ],
+    [
+     "Price to move",
+     "(check sold prices)",
+     "See what similar items actually sold for",
+     "Allow for fees and postage"
+    ],
+    [
+     "Stay safe",
+     "(scammers love a hurry)",
+     "Keep payment and chat inside the app",
+     "Don't click payment links sent to you"
+    ],
+    [
+     "Know the tax line",
+     "(your own things differ)",
+     "Selling your used belongings is usually tax-free",
+     "Buying or making to sell: tell HMRC over £1,000",
+     "Per tax year. A single item or set over £6,000 may mean Capital Gains Tax."
+    ]
+   ],
+   "cta": "Clear the shelf. Fund the goal.",
+   "fin": true,
+   "risk": false,
+   "cap": "That pile in the corner could start your 2027 savings. 📦\n\nWhat's the first thing you're listing?",
+   "tags": "#SideIncome #Declutter #Vinted #ExtraCash #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}
