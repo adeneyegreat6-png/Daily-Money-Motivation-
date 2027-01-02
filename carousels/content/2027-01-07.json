@@ -1,0 +1,103 @@
+{
+ "date": "2027-01-07",
+ "posts": [
+  {
+   "slot": 1,
+   "key": "prescription-prepayment",
+   "c": [
+    "PAYING",
+    "*£9.90*",
+    "EVERY",
+    "TIME?"
+   ],
+   "sub": "A prepayment certificate *could cost less.*",
+   "lab": "Know this…",
+   "pts": [
+    [
+     "Count your items",
+     "(the charge adds up)",
+     "In England it's £9.90 for each item",
+     "Think about what you collect regularly"
+    ],
+    [
+     "The 3-month option",
+     "(£32.05)",
+     "Covers your NHS prescriptions for 3 months",
+     "Need 4 or more items? It could save money"
+    ],
+    [
+     "The 1-year option",
+     "(£114.50)",
+     "Covers your NHS prescriptions for a year",
+     "Need 12 or more items? It could save money"
+    ],
+    [
+     "Spread the cost",
+     "(12-month only)",
+     "Pay in 10 monthly instalments",
+     "Order online on the NHS website"
+    ],
+    [
+     "Check you need one",
+     "(some pay nothing)",
+     "Free if you're 60 or over, or under 16",
+     "Some benefits and conditions count too",
+     "Prepayment certificates are for England only."
+    ]
+   ],
+   "cta": "Check before your next pharmacy trip.",
+   "fin": true,
+   "risk": false,
+   "cap": "Regular NHS prescriptions in England? You might be paying more than you need to. 💊\n\nSend this to someone who collects repeat prescriptions.",
+   "tags": "#NHS #Prescriptions #MoneySavingUK #CostOfLivingUK #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  },
+  {
+   "slot": 2,
+   "key": "sinking-funds-yearly-costs",
+   "c": [
+    "BILLS YOU",
+    "CAN SEE",
+    "*COMING*"
+   ],
+   "sub": "Stop letting yearly costs *ambush you.*",
+   "lab": "Do this…",
+   "pts": [
+    [
+     "List the big dates",
+     "(know what's ahead)",
+     "Car, insurance, birthdays, school, Christmas",
+     "Scan last year's bank statements"
+    ],
+    [
+     "Add up the year",
+     "(one honest number)",
+     "Total the costs that don't come monthly",
+     "Round up, not down"
+    ],
+    [
+     "Divide by 12",
+     "(make it a monthly bill)",
+     "£600 a year is £50 a month",
+     "Put it in your budget like rent"
+    ],
+    [
+     "Give it its own pot",
+     "(out of sight)",
+     "Keep it apart from spending money",
+     "Move it automatically on payday"
+    ],
+    [
+     "Starting late?",
+     "(still worth it)",
+     "Divide by the months you have left",
+     "Cover the nearest bill first"
+    ]
+   ],
+   "cta": "Small amounts now. Less panic later.",
+   "fin": true,
+   "risk": false,
+   "cap": "Car insurance isn't a surprise. Neither is Christmas. 🗓️\n\nWhich yearly cost always catches you out?",
+   "tags": "#Budgeting #SinkingFunds #SavingMoney #MoneyHabits #PersonalFinanceUK #MoneyTips #DailyMoneyMotivation"
+  }
+ ]
+}
